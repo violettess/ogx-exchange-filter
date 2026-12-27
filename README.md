@@ -34,8 +34,8 @@ The Excel library is bundled in `public/vendor/` (ExcelJS, MIT), so nothing is l
 
 ## Add to IR Hub
 For Global Volunteer, tick slots and press "Add to IR Hub (N)" to open the hub's import page with them filled in (200 per click). Nothing is
-saved until an admin saves it there. The fee sent is the total: admin fee plus the host's project fee, which `/api/fees` gets from AIESEC
-for applicants from Indonesia. If AIESEC has no project fee, only the admin fee is sent. Only public project details are sent, never the AIESEC token. The hub's address is `IR_HUB` in
+saved until an admin saves it there. `fee` is the host's project fee alone, which `/api/fees` gets from AIESEC for applicants from
+Indonesia; the admin fee goes separately as `admin_fee`. If the project fee is not known, `fee` is left out. Only public project details are sent, never the AIESEC token. The hub's address is `IR_HUB` in
 `public/index.html`; if it is a localhost address (for testing), the button is hidden on the public site.
 
 ## Deploy to Vercel

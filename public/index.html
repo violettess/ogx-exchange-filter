@@ -1108,8 +1108,8 @@ $('#hubGo').addEventListener('click', () => {
   const rows = batch.map(([, { p, s }]) => ({
     name: p.title, country: p.country ?? undefined, host: p.hostLc ?? undefined, link: p.url,
     deadline: s.close ?? undefined, start_date: s.start, end_date: s.end, sdg: p.sdg?.goal ?? undefined, admin_fee: adminFee(p),
-    // the hub's fee is the total the participant pays; left out when the project fee is not known, never sent as 0
-    fee: hubFees.has(p.id) ? adminFee(p) + hubFees.get(p.id) : undefined,
+    // the hub's fee is the host's project fee alone: 0 when there is none, left out when it is not known
+    fee: hubFees.get(p.id),
   }));
   window.open(`${IR_HUB}/admin/programs/import#projects=` + encodeURIComponent(JSON.stringify({ v: 1, rows })), '_blank', 'noopener');
   if (hubPicks.size > HUB_MAX) { // the hub skips duplicates, so only a split selection needs to be unticked
