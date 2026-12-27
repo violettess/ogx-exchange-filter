@@ -196,6 +196,15 @@ ul.list { list-style: none; margin: 0; padding: 0; }
 .empty { padding: 48px 14px; color: var(--text2); text-align: center; }
 .empty p { margin: 0 0 8px; }
 
+label.when { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 9px; cursor: pointer; }
+.when input, .hubbar input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--blue); }
+.hubbar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--line); font-size: 15px; }
+.hubbar label { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.hubbar .find { height: 38px; padding: 0 16px; margin-left: auto; }
+.hubbar .find:disabled { cursor: not-allowed; }
+.hubbar p { flex-basis: 100%; margin: 0; color: var(--warn); }
+.hubbar p:empty { display: none; }
+
 /* ---------- start panel (before the first search) ---------- */
 #start { padding: 8px 14px 0; }
 #start h2 { font-size: 28px; font-weight: 900; margin: 0 0 6px; line-height: 1.25; }
@@ -382,6 +391,12 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
       </div>
     </div>
     <p class="xstat" id="xstat" aria-live="polite"></p>
+    <div class="hubbar" id="hubbar" hidden>
+      <label><input type="checkbox" id="hubAll"><span id="hubAllT">Select all shown</span></label>
+      <button type="button" class="link" id="hubNone">Clear selection</button>
+      <button type="button" class="find" id="hubGo" disabled>Add to IR Hub (0)</button>
+      <p id="hubMsg" role="status"></p>
+    </div>
     <ul class="list" id="list"></ul>
   </section>
 </main>
@@ -691,7 +706,7 @@ $('#f').addEventListener('submit', async e => {
   const p = new URLSearchParams({ from: filter.from, to: filter.to, programme, openOnly: $('#openOnly').checked ? '1' : '0' });
   writeUrl();
   ctl?.abort(); const my = ctl = new AbortController(); running = true;
-  projects = []; visible = PAGE; finished = false; lastList = []; $('#xstat').textContent = ''; imgFails.n = 0; imgFails.first = null; cards.clear(); $('#list').replaceChildren(); $('#out').hidden = $('#refine').hidden = $('#start').hidden = true; updateCats(new Map());
+  projects = []; visible = PAGE; finished = false; lastList = []; hubPicks.clear(); $('#hubMsg').textContent = ''; $('#xstat').textContent = ''; imgFails.n = 0; imgFails.first = null; cards.clear(); $('#list').replaceChildren(); $('#out').hidden = $('#refine').hidden = $('#start').hidden = true; updateCats(new Map());
   $('#go').disabled = true; $('#stop').hidden = false; setStatus('Loading the project list…');
   try {
     const res = await fetch('/api/search?' + p, { signal: my.signal, headers: tok() ? { 'x-aiesec-token': tok() } : {} });
@@ -962,6 +977,7 @@ function render() {
 
   const shown = list.slice(0, visible), used = new Set(shown.map(cardKey));
   const nodes = shown.map(safeCard);
+  hubShown = shown; updateHub();
   for (const k of [...cards.keys()]) if (!used.has(k)) cards.delete(k);
   if (list.length > visible) {
     const rem = list.length - visible, b = el('button', { type: 'button', class: 'find', text: `Show ${Math.min(PAGE, rem)} more (${rem.toLocaleString()} remaining)` });
@@ -1026,6 +1042,55 @@ function card(p) {
     slotBox(p));
 }
 
+// ---------- IR Hub: send chosen Global Volunteer slots to the hub's import page ----------
+// The hub's web address. If it is set to a localhost address for testing,
+// the button only shows when Slot Finder also runs on this computer, never on the public site.
+const IR_HUB = 'https://ogx-2627-ir-hub.vercel.app';
+const HUB_MAX = 200; // most rows the hub takes in one go
+const isLocal = host => ['localhost', '127.0.0.1'].includes(host);
+const hubOn = () => programme === 7 && (!isLocal(new URL(IR_HUB).hostname) || isLocal(location.hostname));
+const hubPicks = new Map(); // "project|slot" -> { p, s }; kept while filters change, cleared by a new search
+let hubShown = [];          // projects on the page right now
+const hubKey = (p, s) => p.id + '|' + (s.id ?? s.start + s.end);
+const hubSlots = () => hubShown.flatMap(p => p.slots.filter(s => s.match).map(s => ({ p, s })));
+
+function hubCheck(p, s) {
+  const k = hubKey(p, s), box = el('input', { type: 'checkbox', 'data-hub': k, 'aria-label': `Select ${p.title}, ${range(s.start, s.end)}` });
+  box.checked = hubPicks.has(k);
+  box.addEventListener('change', () => { box.checked ? hubPicks.set(k, { p, s }) : hubPicks.delete(k); $('#hubMsg').textContent = ''; updateHub(); });
+  return el('label', { class: 'when' }, box, range(s.start, s.end));
+}
+function updateHub() {
+  $('#hubbar').hidden = !hubOn() || !projects.length;
+  if ($('#hubbar').hidden) return;
+  const all = hubSlots(), on = all.filter(x => hubPicks.has(hubKey(x.p, x.s))).length, n = hubPicks.size;
+  $('#hubAll').checked = !!all.length && on === all.length;
+  $('#hubAll').indeterminate = on > 0 && on < all.length;
+  $('#hubAll').disabled = !all.length;
+  $('#hubAllT').textContent = `Select all shown (${all.length.toLocaleString()} slot${all.length === 1 ? '' : 's'})`;
+  $('#hubNone').hidden = !n;
+  $('#hubGo').disabled = !n; $('#hubGo').textContent = `Add to IR Hub (${n.toLocaleString()})`;
+  document.querySelectorAll('[data-hub]').forEach(b => { b.checked = hubPicks.has(b.dataset.hub); });
+}
+$('#hubAll').addEventListener('change', e => {
+  for (const x of hubSlots()) { const k = hubKey(x.p, x.s); e.target.checked ? hubPicks.set(k, x) : hubPicks.delete(k); }
+  $('#hubMsg').textContent = ''; updateHub();
+});
+$('#hubNone').addEventListener('click', () => { hubPicks.clear(); $('#hubMsg').textContent = ''; updateHub(); });
+$('#hubGo').addEventListener('click', () => {
+  const batch = [...hubPicks].slice(0, HUB_MAX); if (!batch.length) return;
+  // public project details only: never the AIESEC token or anything about applicants
+  const rows = batch.map(([, { p, s }]) => ({
+    name: p.title, country: p.country ?? undefined, host: p.hostLc ?? undefined, link: p.url,
+    deadline: s.close ?? undefined, start_date: s.start, end_date: s.end, sdg: p.sdg?.goal ?? undefined, admin_fee: adminFee(p),
+  }));
+  window.open(`${IR_HUB}/admin/programs/import#projects=` + encodeURIComponent(JSON.stringify({ v: 1, rows })), '_blank', 'noopener');
+  if (hubPicks.size > HUB_MAX) { // the hub skips duplicates, so only a split selection needs to be unticked
+    batch.forEach(([k]) => hubPicks.delete(k)); updateHub();
+    $('#hubMsg').textContent = `The IR Hub takes ${HUB_MAX} slots at a time. The first ${HUB_MAX} were sent. Save them there, then press the button again for the other ${hubPicks.size.toLocaleString()}.`;
+  }
+});
+
 const SLOTS_SHOWN = 3; // longer lists are folded behind a button
 function slotBox(p) {
   const showMiss = $('#showMiss').checked;
@@ -1034,7 +1099,7 @@ function slotBox(p) {
   const ul = el('ul', { class: 'slots' });
   for (const s of p.slots.filter(s => s.match || showMiss)) {
     const li = el('li', { class: s.match ? '' : 'miss' });
-    li.append(el('span', { class: 'when', text: range(s.start, s.end) }), el('span', { text: s.start && s.end ? dur(span(s.start, s.end)) : '' }),
+    li.append(s.match && hubOn() ? hubCheck(p, s) : el('span', { class: 'when', text: range(s.start, s.end) }), el('span', { text: s.start && s.end ? dur(span(s.start, s.end)) : '' }),
       el('span', { text: s.openings == null ? '' : `${s.openings} ${s.openings === 1 ? 'opening' : 'openings'}` }));
     if (!s.match) {
       const why = s.reason === 'Starts before your start date' ? `Starts before ${fmtS(filter.from)}` : s.reason === 'Ends after your deadline' ? `Ends after ${fmtS(filter.to)}` : s.reason;
