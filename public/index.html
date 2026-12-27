@@ -3,254 +3,372 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Opportunities that fit your dates · AIESEC</title>
+<title>Slot Finder · AIESEC projects that fit your dates</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
 <style>
+/* Colours and proportions follow aiesec.org's search page. */
 :root {
-  --band: #f7f6f5; --ink: #1a1a1a; --text2: #4d4d4d; --muted: #6f6f6f; --line: #e4e2e0;
-  --orange: #e8481f; --blue: #0a6fdc; --fit: #167a53; --fit-bg: #f1f8f4; --fit-line: #cfe6da;
-  --window: #d9e8fb; --edge: #0a6fdc; --miss: #bdbdbd; --warn: #8f5200;
+  --page: #f8f9fb; --ink: #1d2129; --text2: #52565e; --muted: #667080; --line: #e3e5e9; --field: #caccd1; --soft: #f3f4f5;
+  --blue: #037ef3; --blue-dark: #0263c2; --blue-bg: #e6f7ff;
+  --gv: #f85a40; --gta: #0cb9c1; --prog: var(--gv);
+  --fit: #00804a; --fit-bg: #f0faf5; --fit-line: #cdebdc;
+  --window: #d6ebff; --miss: #b4b9c2; --warn: #8f5200;
   --font: "Lato", "Segoe UI", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; font: 400 16px/1.5 var(--font); color: var(--ink); background: #fff; }
+body { margin: 0; font: 400 16px/1.5 var(--font); color: var(--ink); background: var(--page); }
+body[data-prog="8"] { --prog: var(--gta); }
 button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+svg.ic { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wrap { max-width: 1330px; margin: 0 auto; padding: 0 28px; }
 
 /* ---------- header ---------- */
-.top { background: var(--band); }
-.wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
-.titlebar { display: flex; justify-content: space-between; align-items: center; padding: 26px 0 16px; gap: 16px; }
-h1 { font-size: 32px; font-weight: 900; margin: 0; letter-spacing: -.01em; }
-.chip { height: 40px; padding: 0 16px; border: 1px solid var(--line); background: #fff; border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.top { background: #fff; }
+.titlebar { display: flex; align-items: center; gap: 24px; padding-top: 14px; padding-bottom: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; flex: none; line-height: 1.1; color: inherit; text-decoration: none; }
+.brand i { width: 38px; height: 38px; border-radius: 6px; background: var(--blue); color: #fff; display: grid; place-items: center; font-size: 21px; }
+.brand b { font-size: 20px; font-weight: 900; display: block; }
+.brand small { font-size: 12px; color: var(--muted); }
+.kw { flex: 1 1 auto; max-width: 620px; display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px; background: var(--soft); border-radius: 4px; margin: 0; }
+.kw:focus-within { outline: 3px solid var(--blue); outline-offset: 1px; }
+.kw input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; height: 100%; font-size: 16px; }
+.kw input::placeholder, .cbox input::placeholder, .dur input::placeholder { color: var(--muted); opacity: 1; }
+.tright { margin-left: auto; display: flex; align-items: center; gap: 18px; flex: none; }
+.help { border: 0; background: none; padding: 8px 4px; }
+.help:hover { color: var(--blue); }
+.chip { height: 40px; padding: 0 16px; border: 1px solid var(--ink); background: #fff; border-radius: 4px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.chip:hover { background: var(--soft); }
 .chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--miss); }
-.chip.on i { background: var(--fit); }
-.chip.off { border-color: var(--orange); color: var(--orange); }
+.chip.on i { background: #00c16e; }
+.chip.off { background: var(--blue); border-color: var(--blue); color: #fff; }
+.chip.off:hover { background: var(--blue-dark); }
+.chip.off i { display: none; }
 
-form.filters { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: flex-end; padding-bottom: 18px; }
+/* ---------- programme switch + categories ---------- */
+.nav { border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: stretch; }
+.tabs { display: flex; flex: none; gap: 4px; padding-right: 14px; margin: 8px 14px 8px 0; border-right: 1px solid var(--line); }
+.tab { display: flex; align-items: center; gap: 8px; padding: 6px 14px; border: 0; background: none; border-radius: 4px; color: var(--text2); }
+.tab i { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--gv); }
+.tab[data-p="8"] i { border-color: var(--gta); }
+.tab:hover { background: var(--soft); }
+.tab[aria-pressed=true] { background: var(--blue-bg); color: #0262bd; font-weight: 700; }
+.catwrap { position: relative; flex: 1; min-width: 0; display: flex; }
+.cats { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.cats::-webkit-scrollbar { display: none; }
+.cat { display: flex; align-items: center; gap: 9px; flex: none; padding: 10px 10px 9px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text2); font-size: 17px; white-space: nowrap; }
+.cat svg.ic { font-size: 21px; }
+.cat b { width: 24px; height: 24px; border-radius: 3px; color: #fff; display: grid; place-items: center; font-size: 13px; }
+.cat small { color: var(--muted); font-size: 14px; }
+.cat:hover { color: var(--ink); border-color: var(--field); }
+.cat:focus-visible { outline-offset: -3px; }
+.cat[aria-pressed=true] { color: var(--ink); font-weight: 700; border-color: var(--blue); }
+.cat.zero { opacity: .5; }
+.arrow { flex: none; width: 36px; border: 0; background: #fff; font-size: 20px; display: grid; place-items: center; }
+.arrow:hover { color: var(--blue); }
+.arrow:disabled { opacity: .25; cursor: default; color: inherit; }
+
+/* ---------- date form + filters ---------- */
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; align-items: start; padding-top: 24px; }
+.side { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.sideh { margin: 0; font-size: 18px; font-weight: 900; line-height: 1.3; }
+#ftoggle { display: none; }
+form.filters { display: flex; flex-direction: column; gap: 9px; }
 .fld { display: flex; flex-direction: column; gap: 4px; }
-.fld > span { font-size: 14px; color: var(--text2); font-weight: 700; }
-.fld input { height: 46px; padding: 0 12px; border: 1px solid #cfcdcb; border-radius: 4px; background: #fff; font-size: 17px; }
-.fld input[type=date] { width: 190px; }
-.fld input[type=text] { width: 200px; }
-.chk { display: flex; align-items: center; gap: 8px; height: 46px; font-size: 15px; color: var(--text2); cursor: pointer; }
+.fld > span, .rf > label, .rf > .lbl { font-size: 14px; color: var(--text2); font-weight: 700; }
+.fld input { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--field); border-radius: 4px; background: #fff; }
+.chk { display: flex; align-items: center; gap: 8px; min-height: 30px; color: var(--text2); cursor: pointer; }
 .chk input { width: 18px; height: 18px; accent-color: var(--blue); }
-.find { height: 46px; padding: 0 26px; border: 0; border-radius: 4px; background: var(--blue); color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; }
-.find:hover { background: #0859b3; }
+.find { height: 42px; padding: 0 22px; border: 0; border-radius: 4px; background: var(--blue); color: #fff; font-weight: 700; }
+.find:hover { background: var(--blue-dark); }
 .find:disabled { opacity: .55; cursor: progress; }
-.stop { height: 46px; padding: 0 16px; border: 1px solid #cfcdcb; background: #fff; border-radius: 4px; cursor: pointer; }
-.wnote { flex-basis: 100%; margin: -2px 0 0; font-size: 15px; color: var(--text2); }
-.wnote b { color: var(--edge); }
+.stop { height: 42px; padding: 0 16px; border: 1px solid var(--field); background: #fff; border-radius: 4px; }
+.wnote { margin: 0; font-size: 14px; color: var(--muted); }
+.wnote b { color: var(--ink); }
+.wnote.stale { color: var(--warn); font-weight: 700; }
 
-.tabs { display: flex; gap: 4px; }
-.tab { padding: 11px 24px 10px; border: 0; background: #eceae8; border-radius: 4px 4px 0 0; cursor: pointer; font-size: 17px; color: var(--text2); }
-.tab[aria-selected=true] { background: #fff; color: var(--blue); font-weight: 700; }
+.refine { margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--line); }
+.rgrid { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.rf { display: flex; flex-direction: column; gap: 4px; }
+.rf { min-width: 0; }
+.dur { display: flex; gap: 8px; align-items: center; color: var(--text2); }
+.dur input, .dur select { height: 42px; border: 1px solid var(--field); border-radius: 4px; background: #fff; padding: 0 10px; }
+.dur input { flex: 1; width: 0; min-width: 0; padding: 0 8px; } .dur select { padding: 0 4px; }
+.link { border: 0; background: none; color: #0270d8; font-weight: 700; padding: 2px 0; }
+.link:hover { text-decoration: underline; }
+#clear { align-self: flex-start; }
+.combo { position: relative; }
+.cbox { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 42px; padding: 3px 10px; background: #fff; border: 1px solid var(--field); border-radius: 4px; cursor: text; }
+.cbox:focus-within { outline: 3px solid var(--blue); outline-offset: 1px; }
+.cbox input { flex: 1; min-width: 120px; border: 0; outline: 0; height: 34px; background: transparent; }
+.cchips { display: contents; }
+.cc { display: inline-flex; gap: 6px; align-items: center; background: var(--blue-bg); color: #0258a8; border: 0; border-radius: 4px; padding: 4px 8px; font-size: 14px; font-weight: 700; text-align: left; }
+.cc:hover { background: #cdecff; }
+.clist { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px 0; list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(29,33,41,.16); max-height: 240px; overflow: auto; }
+.clist li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; cursor: pointer; }
+.clist li[aria-selected=true], .clist li[role=option]:hover { background: var(--blue-bg); }
+.clist li small { color: var(--muted); font-size: 14px; flex: none; }
+.clist li.none { color: var(--muted); cursor: default; }
+.rhint { margin: 6px 0 0; font-size: 14px; color: var(--warn); }
+.rhint:empty { display: none; }
 
 /* ---------- status + toolbar ---------- */
-main.wrap { max-width: 1020px; }
-#status { margin-top: 22px; font-size: 15px; color: var(--text2); min-height: 22px; }
-.progress { height: 5px; background: var(--line); margin-top: 8px; border-radius: 3px; overflow: hidden; }
+main { min-width: 0; padding: 0 0 60px; }
+#status { margin: 4px 14px 0; font-size: 14px; color: var(--muted); }
+#status:empty { display: none; }
+.progress { height: 4px; background: var(--line); margin-top: 8px; border-radius: 3px; overflow: hidden; }
 .progress i { display: block; height: 100%; background: var(--blue); width: 0; transition: width .25s; }
-.err { background: #fdecea; border: 1px solid #f2b8b2; color: #7d1c12; padding: 12px 14px; border-radius: 4px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.err button { border: 1px solid currentColor; background: transparent; border-radius: 4px; padding: 4px 12px; cursor: pointer; color: inherit; }
-.tech { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.err { background: #ffece6; border: 1px solid #ffa994; color: #7d1c12; padding: 12px 14px; border-radius: 4px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 16px; }
+.err button { border: 1px solid currentColor; background: transparent; border-radius: 4px; padding: 4px 12px; color: inherit; }
+.tech { margin-top: 4px; font-size: 13px; }
 .tech summary { cursor: pointer; }
 .tech p { margin: 4px 0; word-break: break-all; }
 #fatal { margin-top: 16px; }
-.diag { margin-top: 10px; padding: 12px 14px; background: #fff8e6; border: 1px solid #f0dca0; border-radius: 4px; color: #4a3b00; font-size: 14px; }
+.diag { margin-top: 10px; padding: 12px 14px; background: #fcf3d9; border: 1px solid #f1d88e; border-radius: 4px; color: #4a3b00; font-size: 14px; }
 .diag p { margin: 0 0 6px; }
 .diag pre { font-size: 12px; overflow: auto; background: #fff; padding: 8px; border-radius: 4px; }
 
-.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; padding: 10px 0 12px; border-bottom: 1px solid var(--line); }
-.count { font-size: 18px; font-weight: 700; }
-.count small { font-weight: 400; color: var(--muted); font-size: 15px; }
-.bar .right { display: flex; gap: 8px 24px; align-items: center; flex-wrap: wrap; }
-.bar select { border: 1px solid #cfcdcb; background: #fff; font-size: 15px; height: 38px; padding: 0 8px; border-radius: 4px; cursor: pointer; }
-.bar .chk { height: auto; font-size: 15px; }
-.sortlbl { font-size: 15px; color: var(--text2); display: flex; gap: 8px; align-items: center; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 10px 24px; flex-wrap: wrap; padding: 18px 14px 12px; border-bottom: 1px solid var(--line); }
+.count { font-weight: 700; margin: 0; font-size: 16px; }
+.count small { font-weight: 400; color: var(--muted); font-size: 14px; }
+.bar .right { display: flex; gap: 6px 20px; align-items: center; flex-wrap: wrap; font-size: 15px; }
+.bar select { border: 0; background: transparent; height: 38px; padding: 0 4px; border-radius: 4px; cursor: pointer; }
+.bar .chk { height: 38px; padding: 0; }
+.sortlbl { color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.sortlbl select { color: var(--ink); }
+.xport { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.xbtn { height: 38px; padding: 0 14px; border: 1px solid var(--field); background: #fff; font-weight: 700; border-radius: 4px; display: flex; align-items: center; gap: 8px; }
+.xbtn:hover { border-color: var(--ink); }
+.xbtn:disabled { color: #8a909b; border-color: var(--line); cursor: not-allowed; }
+.xstat { margin: 10px 14px 0; font-size: 14px; color: var(--text2); }
+.xstat:empty { display: none; }
+.xstat.bad { color: var(--warn); }
 
 /* ---------- project card ---------- */
-ul.list { list-style: none; margin: 0 0 80px; padding: 0; }
-.card { display: grid; grid-template-columns: 230px 1fr; gap: 22px; padding: 24px 8px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
-.card:hover { background: #fcfbfa; }
-.card:hover .t { text-decoration: underline; }
-.photo { width: 230px; height: 150px; border-radius: 4px; overflow: hidden; background: #e9e7e5; position: relative; }
+ul.list { list-style: none; margin: 0; padding: 0; }
+.card { position: relative; display: grid; grid-template-columns: 124px minmax(0, 1fr) auto; gap: 4px 16px; padding: 24px 14px; border-bottom: 1px solid var(--line); }
+.card:hover { background: #fff; }
+.photo { width: 124px; height: 112px; border-radius: 6px; overflow: hidden; background: #e9ebee; position: relative; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.photo.noimg::after { content: 'Photo unavailable'; position: absolute; inset: 0; display: grid; place-items: center; color: #8a8886; font-size: 13px; }
-.photo .badge { position: absolute; left: 8px; top: 8px; width: 24px; height: 24px; background: var(--orange); border-radius: 4px; }
-.t { font-size: 20px; font-weight: 700; margin: 0; line-height: 1.3; }
-.t em { font-weight: 400; color: var(--text2); }
-.meta { color: var(--text2); font-size: 15px; margin-top: 4px; }
-.meta .gp { color: var(--orange); font-weight: 700; }
-.meta .dot { margin: 0 8px; color: #aaa; }
-.desc { color: var(--muted); font-size: 15px; margin: 8px 0 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.photo.noimg::after { content: 'No photo'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+.photo .badge { position: absolute; left: 8px; top: 0; width: 24px; height: 24px; background: var(--prog); border-radius: 0 0 3px 3px; display: grid; place-items: center; z-index: 1; }
+.photo .badge::after { content: ''; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #fff; border-right-color: transparent; }
+.t { font-size: 19px; font-weight: 700; margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.t a { color: inherit; text-decoration: none; }
+.t a::after { content: ''; position: absolute; inset: 0; }  /* the whole card opens the project */
+.card:hover .t a { color: #0270d8; }
+.t a:focus-visible { outline: none; } .t a:focus-visible::after { outline: 3px solid var(--blue); outline-offset: -3px; }
+.org { font-size: 15px; margin-top: 2px; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--muted); font-size: 15px; margin-top: 8px; }
+.meta span { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.meta .lc { color: var(--ink); font-weight: 700; }
+.meta b { width: 20px; height: 20px; border-radius: 3px; color: #fff; display: grid; place-items: center; font-size: 11px; flex: none; }
+.app { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 15px; white-space: nowrap; align-self: center; }
 
 /* the slot block: the part this tool adds */
-.slotbox { background: var(--fit-bg); border: 1px solid var(--fit-line); border-radius: 6px; padding: 12px 16px 8px; }
+.slotbox { grid-column: 2 / -1; margin-top: 10px; background: var(--fit-bg); border: 1px solid var(--fit-line); border-radius: 6px; padding: 10px 14px 6px; }
 .sh { font-size: 15px; color: var(--text2); }
-.sh b { color: var(--fit); font-size: 16px; }
-.strip { position: relative; margin: 12px 0 6px; }
-.band-w { position: absolute; top: 0; bottom: 18px; background: var(--window); border-left: 2px solid var(--edge); border-right: 2px solid var(--edge); }
+.sh b { color: var(--fit); }
+.strip { position: relative; margin: 10px 0 4px; }
+.band-w { position: absolute; top: 0; bottom: 18px; background: var(--window); border-left: 2px solid var(--blue); border-right: 2px solid var(--blue); }
 .sb { position: absolute; height: 8px; border-radius: 4px; background: var(--miss); }
 .sb.fit { background: var(--fit); }
 .sb.cl { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .sb.cr { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.tick { position: absolute; bottom: 0; font-size: 12px; font-weight: 700; color: var(--edge); white-space: nowrap; }
+.tick { position: absolute; bottom: 0; font-size: 12px; font-weight: 700; color: #0262bd; white-space: nowrap; }
 .tick.l { transform: translateX(-2px); } .tick.r { transform: translateX(calc(-100% + 2px)); }
-.slots { list-style: none; margin: 4px 0 0; padding: 0; }
-.slots li { display: grid; grid-template-columns: minmax(200px, 1.5fr) 80px 100px minmax(120px, 1.2fr); gap: 4px 14px; padding: 8px 0; border-top: 1px solid var(--fit-line); font-size: 15px; align-items: baseline; }
+.slots { list-style: none; margin: 2px 0 0; padding: 0; }
+.slots li { display: grid; grid-template-columns: minmax(200px, 1.5fr) 80px 100px minmax(120px, 1.2fr); gap: 2px 14px; padding: 6px 0; border-top: 1px solid var(--fit-line); font-size: 15px; align-items: baseline; }
 .slots li:first-child { border-top: 0; }
 .slots .when { font-weight: 700; }
 .slots .apply { color: var(--text2); }
 .slots li.miss { color: var(--muted); }
 .slots li.miss .when { font-weight: 400; }
-.warn { color: var(--warn); font-weight: 700; }
+.warn { color: var(--warn) !important; font-weight: 700; }
+.moreslots { position: relative; z-index: 1; padding: 6px 0; font-size: 15px; }
+.morerow { text-align: center; padding: 28px 0; }
+.empty { padding: 48px 14px; color: var(--text2); text-align: center; }
+.empty p { margin: 0 0 8px; }
 
-.foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 16px; }
-.sdg { display: flex; align-items: center; gap: 10px; font-size: 15px; min-width: 0; }
-.sdg b { flex: none; width: 30px; height: 30px; border-radius: 3px; color: #fff; display: grid; place-items: center; font-size: 14px; }
-.app { flex: none; white-space: nowrap; color: var(--muted); font-size: 15px; }
-.xport { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.xbtn { height: 38px; padding: 0 16px; border: 1px solid var(--fit); background: var(--fit); color: #fff; font-weight: 700; border-radius: 4px; cursor: pointer; font-size: 15px; }
-.xbtn:hover { background: #11654a; }
-.xbtn:disabled { background: #cfd8d3; border-color: #cfd8d3; cursor: not-allowed; }
-.xfee { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
-.xfee input { width: 76px; height: 32px; border: 1px solid #cfcdcb; border-radius: 4px; padding: 0 6px; font-size: 14px; }
-.xstat { margin: 10px 0 0; font-size: 14px; color: var(--text2); min-height: 0; }
-.xstat:empty { display: none; }
-.xstat.bad { color: #8f5200; }
-.morerow { list-style: none; text-align: center; padding: 24px 0; }
-.empty { padding: 40px 8px; color: var(--muted); font-size: 16px; }
+/* ---------- start panel (before the first search) ---------- */
+#start { padding: 8px 14px 0; }
+#start h2 { font-size: 28px; font-weight: 900; margin: 0 0 6px; line-height: 1.25; }
+#start > p { margin: 0 0 22px; color: var(--text2); max-width: 65ch; }
+.todo { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.todo li { display: flex; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.todo .n { width: 32px; height: 32px; flex: none; border-radius: 50%; border: 2px solid var(--blue); color: #0270d8; font-weight: 900; display: grid; place-items: center; }
+.todo .done .n { background: var(--fit); border-color: var(--fit); color: #fff; }
+.todo div { flex: 1; min-width: 0; }
+.todo b { display: block; }
+.todo span { color: var(--text2); font-size: 15px; }
 
-/* ---------- refine panel ---------- */
-.refine { margin: 18px 0 6px; padding: 16px 18px 12px; background: #faf9f8; border: 1px solid var(--line); border-radius: 6px; }
-.rhead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
-.rhead h2 { margin: 0; font-size: 18px; font-weight: 900; }
-.link { border: 0; background: none; color: var(--blue); cursor: pointer; font-size: 15px; padding: 2px 0; text-decoration: underline; }
-.rgrid { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-start; }
-.rf { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
-.rf.grow { flex: 1 1 320px; }
-.rf > label { font-size: 14px; font-weight: 700; color: var(--text2); }
-.dur { display: flex; gap: 8px; align-items: center; color: var(--text2); }
-.dur input, .dur select { height: 42px; border: 1px solid #cfcdcb; border-radius: 4px; background: #fff; padding: 0 10px; font-size: 16px; }
-.dur input { width: 84px; }
-.combo { position: relative; }
-.cbox { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 42px; padding: 4px 8px; background: #fff; border: 1px solid #cfcdcb; border-radius: 4px; cursor: text; }
-.cbox:focus-within { outline: 3px solid var(--blue); outline-offset: 1px; }
-.cbox input { flex: 1; min-width: 160px; border: 0; outline: 0; height: 32px; font-size: 16px; background: transparent; }
-#cchips { display: contents; }
-.cc { display: inline-flex; gap: 6px; align-items: center; background: #e6f0fd; color: #0a4fa3; border: 0; border-radius: 999px; padding: 3px 6px 3px 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
-.cc:hover { background: #d3e5fb; }
-#clist { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px 0; list-style: none; background: #fff; border: 1px solid #cfcdcb; border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.14); max-height: 280px; overflow: auto; }
-#clist li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 14px; cursor: pointer; font-size: 16px; }
-#clist li[aria-selected=true] { background: #e6f0fd; }
-#clist li small { color: var(--muted); font-size: 14px; }
-#clist li.none { color: var(--muted); cursor: default; }
-.sdgchips { display: flex; flex-wrap: wrap; gap: 8px; }
-.sdgchip { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px 3px 3px; background: #fff; border: 1px solid #cfcdcb; border-radius: 999px; cursor: pointer; font-size: 14px; }
-.sdgchip b { width: 26px; height: 26px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-size: 13px; }
-.sdgchip small { color: var(--muted); }
-.sdgchip:hover { border-color: #888; }
-.sdgchip[aria-pressed=true] { background: #e6f0fd; border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); font-weight: 700; }
-.rhint { margin: 2px 0 0; font-size: 14px; color: var(--warn); min-height: 0; }
-.rhint:empty { display: none; }
+.foot { max-width: 1274px; margin: 0 auto; padding: 18px 0 32px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
+.foot a { color: #0270d8; }
 
-/* ---------- connect dialog ---------- */
-dialog { border: 0; border-radius: 8px; padding: 0; max-width: 600px; width: calc(100% - 32px); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
-dialog::backdrop { background: rgba(0,0,0,.4); }
-.dlg { padding: 26px 28px 22px; }
-.dlg h2 { margin: 0 0 6px; font-size: 24px; font-weight: 900; }
+/* ---------- dialogs ---------- */
+dialog { border: 0; border-radius: 20px; padding: 0; max-width: 620px; width: calc(100% - 32px); box-shadow: 0 20px 60px rgba(0,0,0,.25); color: var(--ink); }
+dialog::backdrop { background: rgba(0,0,0,.6); }
+.dhead { display: flex; align-items: center; justify-content: center; position: relative; padding: 18px 60px; border-bottom: 1px solid var(--line); }
+.dhead h2 { margin: 0; font-size: 18px; font-weight: 700; }
+.x { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: none; font-size: 20px; display: grid; place-items: center; border-radius: 4px; }
+.x:hover { background: var(--soft); }
+.dlg { padding: 20px 28px 22px; }
 .dlg .lead { margin: 0 0 14px; color: var(--text2); }
 .dlg ol { padding-left: 22px; margin: 0 0 14px; }
-.dlg h3.opt { margin: 16px 0 6px; font-size: 16px; font-weight: 900; }
 .dlg li { margin-bottom: 8px; }
-.dlg a { color: var(--blue); }
-.dlg code { background: #f1efed; padding: 1px 5px; border-radius: 3px; font-size: 14px; }
+.dlg a { color: #0270d8; }
+.dlg small { color: var(--muted); font-size: 14px; }
+.dlg summary { cursor: pointer; color: #0270d8; font-weight: 700; margin-bottom: 10px; }
 .dlg .row { display: flex; gap: 8px; }
-.dlg input[type=text] { flex: 1; min-width: 0; height: 46px; padding: 0 12px; border: 1px solid #cfcdcb; border-radius: 4px; font-size: 15px; }
+.dlg input[type=text] { flex: 1; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid var(--field); border-radius: 4px; font-size: 15px; }
 .dlg .msg { margin-top: 10px; font-size: 15px; min-height: 22px; }
 .dlg .msg.bad { color: #b3261e; } .dlg .msg.good { color: var(--fit); font-weight: 700; }
-.dlg details { margin-top: 14px; font-size: 14px; color: var(--text2); }
-.dlg summary { cursor: pointer; }
-.bm { display: inline-block; padding: 5px 12px; background: var(--orange); color: #fff !important; border-radius: 4px; font-weight: 700; text-decoration: none; cursor: grab; margin: 4px 0; }
-.dlg menu { display: flex; justify-content: space-between; padding: 0; margin: 18px 0 0; }
-.dlg menu button { padding: 8px 16px; border: 1px solid #cfcdcb; background: #fff; border-radius: 4px; cursor: pointer; }
+.bm { display: inline-block; padding: 5px 12px; background: var(--blue); color: #fff !important; border-radius: 4px; font-weight: 700; text-decoration: none; cursor: grab; margin: 4px 0; }
+.dfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 28px; border-top: 1px solid var(--line); }
+.btn2, .find { white-space: nowrap; }
+.btn2 { height: 42px; padding: 0 16px; border: 1px solid var(--field); background: #fff; border-radius: 4px; }
+.btn2:hover { border-color: var(--ink); }
 
-@media (max-width: 800px) {
-  .wrap { padding: 0 16px; }
-  .card { grid-template-columns: 1fr; gap: 14px; }
-  .photo { width: 100%; height: 190px; }
-  h1 { font-size: 26px; }
-  .fld { flex: 1 1 150px; } .fld input[type=date], .fld input[type=text] { width: 100%; }
-  .slots li { grid-template-columns: 1fr 1fr; }
-  .slots .when { grid-column: 1 / 3; }
-  .foot { flex-direction: column; align-items: flex-start; gap: 6px; }
+/* guide */
+.gstep { min-height: 330px; padding: 24px 28px; }
+.gstep h3 { margin: 18px 0 6px; font-size: 22px; font-weight: 900; line-height: 1.25; }
+.gstep p { margin: 0 0 8px; color: var(--text2); }
+.gstep ul, .gstep ol { margin: 0; padding-left: 20px; color: var(--text2); }
+.gstep li { margin-bottom: 4px; } .gstep li b, .gstep p b { color: var(--ink); }
+.gpic { height: 128px; background: var(--page); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; gap: 8px; font-size: 14px; overflow: hidden; }
+.gline { position: relative; height: 14px; }
+.gline i { position: absolute; height: 10px; top: 2px; border-radius: 5px; background: var(--miss); }
+.gline i.y { background: var(--fit); }
+.gwin { position: relative; padding: 4px 0; }
+.gwin::before { content: ''; position: absolute; left: 25%; width: 50%; top: 0; bottom: 0; background: var(--window); border: solid var(--blue); border-width: 0 2px; }
+.gcap { display: flex; justify-content: space-between; padding: 0 25%; font-size: 12px; font-weight: 700; color: #0262bd; }
+.gflow { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.gflow > span { padding: 8px 14px; border: 1px solid var(--field); background: #fff; border-radius: 4px; font-weight: 700; }
+.gflow > span.p { background: var(--blue); border-color: var(--blue); color: #fff; }
+.dots { display: flex; gap: 8px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--field); }
+.dots i.on { background: var(--blue); width: 22px; border-radius: 4px; }
+.gbtns { display: flex; gap: 8px; }
+
+@media (max-width: 900px) {
+  .titlebar { flex-wrap: wrap; gap: 12px; }
+  .kw { order: 3; flex-basis: 100%; max-width: none; }
+  .nav .wrap { flex-wrap: wrap; }
+  .tabs { flex: 1 0 100%; border-right: 0; margin: 0; padding: 0; }
+  .tab { flex: 1; justify-content: center; }
+  .catwrap { flex-basis: 100%; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 16px; }
+  .side { position: static; max-height: none; overflow: visible; }
+  form.filters { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .filters .sideh, .wnote { flex-basis: 100%; }
+  .fld { flex: 1 1 140px; }
+  /* filters fold away so results stay close to the top */
+  .refine { margin-top: 14px; padding-top: 14px; }
+  .refine .sideh span, .refine:not(.open) .rgrid { display: none; }
+  #ftoggle { display: block; width: 100%; height: 42px; border: 1px solid var(--field); background: #fff; border-radius: 4px; font-size: 16px; font-weight: 700; }
+  .foot { margin: 0 28px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 700px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .side { padding: 14px; } .foot { margin: 0 16px; }
+  .tab { padding: 6px 8px; }
+  .brand small { display: none; }
+  .brand { gap: 8px; } .brand i { width: 32px; height: 32px; font-size: 18px; } .brand b { font-size: 18px; }
+  .tright { gap: 8px; font-size: 14px; } .chip { padding: 0 10px; gap: 6px; }
+  .fld { flex: 1 1 125px; min-width: 0; } .fld input { padding: 0 8px; }
+  .filters .find { flex: 1; }
+  .bar, .card, #start { padding-left: 0; padding-right: 0; }
+  .card { grid-template-columns: 84px minmax(0, 1fr); }
+  .photo { width: 84px; height: 84px; }
+  .t { font-size: 17px; }
+  .app { grid-column: 2; justify-self: start; }
+  .slotbox { grid-column: 1 / -1; }
+  .slots li { grid-template-columns: 1fr auto; }
+  .gstep { padding: 20px; min-height: 380px; } .dlg, .dfoot { padding-left: 20px; padding-right: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
-<body>
-<div class="top">
-  <div class="wrap">
-    <div class="titlebar">
-      <h1 id="h1">Volunteering opportunities</h1>
+<body data-prog="7">
+<header class="top">
+  <div class="wrap titlebar">
+    <a class="brand" href="./"><i id="logo"></i><span><b>Slot Finder</b><small>for AIESEC exchange</small></span></a>
+    <form class="kw" id="kwf" role="search"><span id="kwi" style="display:grid"></span>
+      <input type="search" id="kw" placeholder="Search a title or AIESEC in…" aria-label="Search by project title, organisation or AIESEC in…" autocomplete="off"></form>
+    <div class="tright">
+      <button type="button" class="help" id="help">How to use</button>
       <button type="button" class="chip off" id="conn"><i></i><span>Connect to AIESEC</span></button>
     </div>
-    <form class="filters" id="f">
-      <label class="fld"><span>Start no earlier than</span><input type="date" id="from" required></label>
-      <label class="fld"><span>Finish no later than</span><input type="date" id="to" required></label>
-      <label class="chk"><input type="checkbox" id="openOnly"> Only slots still open</label>
-      <button class="find" id="go" type="submit">Find projects</button>
-      <button class="stop" id="stop" type="button" hidden>Stop</button>
-      <p class="wnote" id="wnote" aria-live="polite"></p>
-    </form>
-    <div class="tabs" role="tablist" aria-label="Programme">
-      <button class="tab" role="tab" data-p="7" aria-selected="true">Global Volunteer</button>
-      <button class="tab" role="tab" data-p="8" aria-selected="false">Global Talent</button>
-    </div>
   </div>
-</div>
+  <nav class="nav" aria-label="Programme and category">
+    <div class="wrap">
+      <div class="tabs" role="group" aria-label="Programme">
+        <button type="button" class="tab" data-p="7" ><i></i>Global Volunteer</button>
+        <button type="button" class="tab" data-p="8" ><i></i>Global Talent</button>
+      </div>
+      <div class="catwrap">
+        <button type="button" class="arrow" id="catL" aria-label="Scroll categories left"></button>
+        <div class="cats" id="cats" role="group"></div>
+        <button type="button" class="arrow" id="catR" aria-label="Scroll categories right"></button>
+      </div>
+    </div>
+  </nav>
+</header>
 
-<main class="wrap">
+<div class="wrap layout">
+<aside class="side" aria-label="Dates and filters">
+  <h1 class="sr" id="h1">Global Volunteer projects that fit your dates</h1>
+  <form class="filters" id="f">
+    <h2 class="sideh">Your dates</h2>
+    <label class="fld"><span>Start no earlier than</span><input type="date" id="from" required></label>
+    <label class="fld"><span>Finish no later than</span><input type="date" id="to" required></label>
+    <label class="chk"><input type="checkbox" id="openOnly"> Only slots still open</label>
+    <button class="find" id="go" type="submit">Find projects</button>
+    <button class="stop" id="stop" type="button" hidden>Stop</button>
+    <p class="wnote" id="wnote" aria-live="polite"></p>
+  </form>
+  <section class="refine" id="refine" aria-label="Filter results" hidden>
+    <h2 class="sideh"><button type="button" id="ftoggle" aria-expanded="false" aria-controls="rgrid">Filters</button><span>Filters</span></h2>
+    <div class="rgrid" id="rgrid">
+      <div class="rf grow" id="c-country"></div>
+      <div class="rf grow" id="c-lc"></div>
+      <div class="rf">
+        <span class="lbl">Slot length</span>
+        <div class="dur">
+          <input type="number" id="dmin" min="0" step="1" placeholder="Min" aria-label="Minimum slot length">
+          <span aria-hidden="true">to</span>
+          <input type="number" id="dmax" min="0" step="1" placeholder="Max" aria-label="Maximum slot length">
+          <select id="dunit" aria-label="Unit"><option value="weeks">weeks</option><option value="months">months</option></select>
+        </div>
+      </div>
+      <button type="button" class="link" id="clear" hidden>Clear all filters</button>
+    </div>
+    <p class="rhint" id="rhint"></p>
+  </section>
+</aside>
+
+<main>
   <div id="fatal" class="err" role="alert" hidden></div>
   <div id="status" aria-live="polite"></div>
+  <section id="start">
+    <h2>Find projects that fit inside your dates</h2>
+    <p>Tell us when you are free, and see only the projects you can start and finish in that time.</p>
+    <ol class="todo">
+      <li id="s1"><i class="n" style="font-style:normal">1</i><div><b>Connect to AIESEC</b><span id="s1t">Takes about a minute, and you only do it once.</span></div><button type="button" class="btn2" id="s1b">Connect</button></li>
+      <li><i class="n" style="font-style:normal">2</i><div><b>Set your dates and programme</b><span>Choose Global Volunteer or Global Talent at the top, then your earliest start and latest finish.</span></div></li>
+      <li><i class="n" style="font-style:normal">3</i><div><b>Press Find projects</b><span>Then narrow the results by goal or field, country, AIESEC in… or keyword.</span></div></li>
+    </ol>
+  </section>
   <section id="out" hidden>
-    <div class="refine" id="refine" hidden>
-      <div class="rhead"><h2>Refine results</h2><button type="button" class="link" id="clear">Clear filters</button></div>
-      <div class="rgrid">
-        <div class="rf grow">
-          <label id="clabel" for="cin">Country</label>
-          <div class="combo">
-            <div class="cbox" id="cbox"><span id="cchips"></span><input id="cin" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="clist" placeholder="Type to search countries" autocomplete="off"></div>
-            <ul id="clist" role="listbox" aria-labelledby="clabel" hidden></ul>
-          </div>
-        </div>
-        <div class="rf">
-          <label for="dmin">Slot length</label>
-          <div class="dur">
-            <input type="number" id="dmin" min="0" step="1" placeholder="Min" aria-label="Minimum slot length">
-            <span aria-hidden="true">to</span>
-            <input type="number" id="dmax" min="0" step="1" placeholder="Max" aria-label="Maximum slot length">
-            <select id="dunit" aria-label="Unit"><option value="weeks">weeks</option><option value="months">months</option></select>
-          </div>
-        </div>
-      </div>
-      <div class="rf" id="sdgrow">
-        <label>Sustainable Development Goal</label>
-        <div class="sdgchips" id="sdgchips"></div>
-      </div>
-      <p class="rhint" id="rhint"></p>
-    </div>
     <div class="bar">
-      <div class="count" id="count"></div>
+      <h2 class="count" id="count"></h2>
       <div class="right">
-        <div class="xport">
-          <button type="button" class="xbtn" id="export" disabled>Export to Excel</button>
-          <label class="xfee" title="Project fees depend on where the applicant is from. Enter the MC id of the applicant's country (Indonesia = 1539).">Fees for MC id <input type="number" id="feemc" min="1" step="1" value="1539"></label>
-        </div>
         <label class="chk"><input type="checkbox" id="showMiss"> Also show slots outside my dates</label>
         <label class="sortlbl">Sort by
           <select id="sort">
@@ -258,33 +376,79 @@ dialog::backdrop { background: rgba(0,0,0,.4); }
             <option value="fit">Most slots that fit</option>
             <option value="start">Earliest start</option>
           </select></label>
+        <div class="xport">
+          <button type="button" class="xbtn" id="export" disabled>Export to Excel</button>
+        </div>
       </div>
     </div>
     <p class="xstat" id="xstat" aria-live="polite"></p>
     <ul class="list" id="list"></ul>
   </section>
 </main>
+</div>
+<footer class="foot">Slot Finder is an unofficial helper. Project data comes from <a href="https://aiesec.org/search" target="_blank" rel="noopener">aiesec.org</a>, and you apply there.</footer>
 
-<dialog id="dlg">
-  <div class="dlg">
-    <h2>Connect to AIESEC</h2>
-    <p class="lead">Slot Finder needs the access token that aiesec.org uses for its own search. You don't need to log in.</p>
-    <h3 class="opt">Easiest: use the bookmark</h3>
-    <ol>
-      <li>Drag this button to your bookmarks bar (once): <a class="bm" id="bm" href="#">Send token to Slot Finder</a></li>
-      <li>Open <a href="https://aiesec.org/search" target="_blank" rel="noopener">aiesec.org/search</a> and click that bookmark. A blue box appears on the page.</li>
-      <li>Click any filter or sort option on the page. The box then offers <b>Open Slot Finder</b>; click it.</li>
-    </ol>
-    <h3 class="opt">Or paste the token yourself</h3>
-    <ol>
-      <li>On aiesec.org/search press <code>F12</code> → <b>Network</b> tab, then reload the page.</li>
-      <li>Click any request named <code>graphql</code>. Under <b>Request Headers</b>, copy the value next to <code>authorization</code>.</li>
-    </ol>
-    <div class="row"><input type="text" id="tok" placeholder="Paste the authorization value" autocomplete="off" spellcheck="false"><button type="button" class="find" id="save">Connect</button></div>
-    <div class="msg" id="msg" role="status"></div>
-    <p class="small" style="margin:8px 0 0;font-size:13px;color:var(--muted)">The token is saved in this browser only and sent with each search.</p>
-    <menu><button type="button" id="disc">Disconnect</button><button type="button" id="close">Close</button></menu>
+<dialog id="guide" aria-labelledby="gtitle">
+  <div class="dhead"><h2 id="gtitle">How to use Slot Finder</h2><button type="button" class="x" id="gx" aria-label="Close guide"></button></div>
+  <div class="gstep">
+    <div class="gpic" aria-hidden="true">
+      <div class="gwin"><div class="gline"><i style="left:8%;width:34%"></i></div><div class="gline"><i class="y" style="left:31%;width:32%"></i></div><div class="gline"><i style="left:60%;width:32%"></i></div></div>
+      <div class="gcap"><span>You start</span><span>You finish</span></div>
+    </div>
+    <h3>Find projects that fit your dates</h3>
+    <p>Tell us when you are free. You will only see projects you can start and finish in that time.</p>
+    <p><b>Green</b> fits your dates. <b>Grey</b> does not.</p>
   </div>
+  <div class="gstep" hidden>
+    <div class="gpic" aria-hidden="true"><div class="gflow"><span class="p">Connect to AIESEC</span>→<span>Connected</span></div></div>
+    <h3>Connect once</h3>
+    <p>Click <b>Connect to AIESEC</b> at the top right and follow the three steps. It takes about a minute.</p>
+    <p>You only need to do this once. If you are ever asked to connect again, just repeat the steps.</p>
+  </div>
+  <div class="gstep" hidden>
+    <div class="gpic" aria-hidden="true"><div class="gflow"><span>27 Dec 2026</span>to<span>25 Feb 2027</span><span class="p">Find projects</span></div></div>
+    <h3>Add your dates and search</h3>
+    <ol>
+      <li>At the top, choose <b>Global Volunteer</b> (social projects) or <b>Global Talent</b> (internships).</li>
+      <li>On the left, fill in when you can start and when you must finish.</li>
+      <li>Click <b>Find projects</b>. The full list can take a minute or two.</li>
+    </ol>
+  </div>
+  <div class="gstep" hidden>
+    <div class="gpic" aria-hidden="true"><div class="gflow"><span>Marketing</span><span>Vietnam</span><span>AIESEC in Hanoi</span></div></div>
+    <h3>Things you can do</h3>
+    <ul>
+      <li><b>Top row:</b> choose an SDG or work field.</li>
+      <li><b>Left side:</b> choose a country, a host LC or how long you want to go.</li>
+      <li><b>Search bar:</b> type a project name, organisation or AIESEC branch.</li>
+      <li><b>Click a project</b> to read more and apply on aiesec.org.</li>
+      <li><b>Export to Excel</b> saves your list (optional).</li>
+    </ul>
+  </div>
+  <div class="dfoot"><div class="dots" id="gdots" aria-hidden="true"></div><span class="sr" id="gpos" aria-live="polite"></span>
+    <div class="gbtns"><button type="button" class="btn2" id="gback">Skip</button><button type="button" class="find" id="gnext">Next</button></div></div>
+</dialog>
+
+<dialog id="dlg" aria-labelledby="dtitle">
+  <div class="dhead"><h2 id="dtitle">Connect to AIESEC</h2><button type="button" class="x" id="close" aria-label="Close"></button></div>
+  <div class="dlg">
+    <p class="lead">You only need to do this once. Use a computer; you don't need to log in.</p>
+    <ol>
+      <li>Drag this blue button up to your bookmarks bar:<br><a class="bm" id="bm" href="#">Connect Slot Finder</a><br><small>Can't see the bar? Press <b>Ctrl + Shift + B</b> (Mac: <b>Cmd + Shift + B</b>).</small></li>
+      <li>Open <a href="https://aiesec.org/search" target="_blank" rel="noopener">aiesec.org/search</a> and click the bookmark you just added.</li>
+      <li>Click any filter on that page, then click <b>Open Slot Finder</b>. That's it!</li>
+    </ol>
+    <details id="manual"><summary>Bookmark not working? Connect by copy and paste</summary>
+      <ol>
+        <li>On aiesec.org/search, press <b>F12</b>. In the panel that opens, click <b>Network</b>, then reload the page.</li>
+        <li>In the list, click a row called <b>graphql</b>.</li>
+        <li>Under <b>Request Headers</b>, find <b>authorization</b>. Copy the text next to it and paste it here:</li>
+      </ol>
+      <div class="row"><input type="text" id="tok" placeholder="Paste here" aria-label="Paste the copied text" autocomplete="off" spellcheck="false"><button type="button" class="find" id="save">Connect</button></div>
+    </details>
+    <div class="msg" id="msg" role="status"></div>
+  </div>
+  <div class="dfoot"><button type="button" class="link" id="disc">Disconnect</button></div>
 </dialog>
 
 <script>
@@ -312,7 +476,33 @@ function el(tag, props = {}, ...kids) {
 function showFatal(msg) { const f = document.getElementById('fatal'); if (f) { f.hidden = false; f.textContent = 'Something went wrong while showing the results: ' + msg; } console.error(msg); }
 window.addEventListener('error', e => showFatal(e.message + (e.lineno ? ` (line ${e.lineno})` : '')));
 window.addEventListener('unhandledrejection', e => showFatal(String(e.reason && e.reason.message || e.reason)));
-let programme = 7, projects = [], filter = null, ctl = null;
+// ---------- icons (inline, so nothing extra is downloaded) ----------
+const ICONS = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  left: '<path d="m15 5-7 7 7 7"/>', right: '<path d="m9 5 7 7-7 7"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', pin: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2.200.8 3.500 2.800 3.500 5.500"/>',
+  down: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 13h18"/>', laptop: '<rect x="5" y="5" width="14" height="10" rx="1"/><path d="M2 19h20M10.500 8.500 9 10l1.500 1.500M13.500 8.500 15 10l-1.500 1.500"/>',
+  horn: '<path d="M4 10v4h3l11 5V5L7 10zM8 14.500V20h3v-4"/>', gear: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.500"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/>',
+  bars: '<path d="M5 20v-6M12 20V9M19 20V4" stroke-width="4"/>', trend: '<path d="m3 17 6-6 4 4 8-8M15 7h6v6"/>', grid: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18M12 4v16"/>',
+};
+function icon(name, color) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true');
+  if (color) s.style.color = color;
+  s.innerHTML = ICONS[name]; return s;
+}
+$('#logo').append(icon('cal')); $('#kwi').append(icon('search'));
+$('#catL').append(icon('left')); $('#catR').append(icon('right')); $('#gx').append(icon('x')); $('#close').append(icon('x'));
+
+// Internship fields: ids, names and colours as used by aiesec.org ("sub products").
+const FIELDS = new Map([[54, ['Business Administration', 'briefcase', '#F48924']], [55, ['Information Technology', 'laptop', '#037EF3']], [56, ['Marketing', 'horn', '#F04972']],
+  [57, ['Engineering', 'gear', '#7552CC']], [59, ['Finance', 'bars', '#00A85F']], [60, ['Business Development', 'trend', '#0CB9C1']], [58, ['Other', 'grid', '#52565E']]]);
+
+let programme = 7, projects = [], filter = null, ctl = null, running = false, connected = null;
+let finished = false;
 const cards = new Map(); // project id -> <li>, kept so photos don't reload while results stream in
 
 // ---------- init ----------
@@ -321,31 +511,47 @@ const plus = n => new Date(Date.now() + n * MS).toISOString().slice(0, 10);
 $('#from').value = qs.get('from') || plus(0);
 $('#to').value = qs.get('to') || plus(60);
 $('#openOnly').checked = qs.get('openOnly') === '1';
-setProgramme(Number(qs.get('programme')) === 8 ? 8 : 7);
 // local filters (applied in the browser, no new search needed)
 const refine = {
+  q: qs.get('q') || '',
   countries: new Set(qs.getAll('country').filter(Boolean)),
+  lcs: new Set(qs.getAll('lc').filter(Boolean)),
   sdgs: new Set(qs.getAll('sdg').map(Number).filter(Boolean)),
+  fields: new Set(qs.getAll('field').map(Number).filter(Boolean)),
   min: qs.get('min') ? Number(qs.get('min')) : null,
   max: qs.get('max') ? Number(qs.get('max')) : null,
   unit: qs.get('unit') === 'months' ? 'months' : 'weeks',
 };
-let activeProg = programme;
+$('#kw').value = refine.q;
+const catSet = () => programme === 7 ? refine.sdgs : refine.fields;
+const catOf = p => programme === 7 ? p.sdg?.goal : p.field?.id;
+const noun = n => programme === 7 ? `Global Volunteer project${n === 1 ? '' : 's'}` : `Global Talent internship${n === 1 ? '' : 's'}`;
 
 function setProgramme(p) {
   programme = p;
-  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(Number(b.dataset.p) === p)));
-  $('#h1').textContent = p === 7 ? 'Volunteering opportunities' : 'Professional opportunities';
+  document.body.dataset.prog = p;
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.p) === p)));
+  $('#h1').textContent = p === 7 ? 'Global Volunteer projects that fit your dates' : 'Global Talent internships that fit your dates';
+  (p === 7 ? refine.fields : refine.sdgs).clear();
+  buildCats();
 }
-document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setProgramme(Number(b.dataset.p))));
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  const p = Number(b.dataset.p); if (p === programme) return;
+  setProgramme(p); refine.lcs.clear(); lcBox.chips(); writeUrl();
+  if (filter) $('#f').requestSubmit();   // already searched once: load the other programme straight away
+}));
 
 function note() {
-  const f = $('#from').value, to = $('#to').value, n = $('#wnote');
+  const f = $('#from').value, to = $('#to').value, n = $('#wnote'); n.className = 'wnote';
   if (!f || !to) { n.textContent = ''; return; }
-  if (f > to) { n.textContent = 'The finish date is before the start date.'; return; }
+  if (f > to) { n.textContent = 'The finish date is before the start date.'; n.classList.add('stale'); return; }
+  if (filter && (filter.from !== f || filter.to !== to || filter.open !== $('#openOnly').checked)) {
+    n.textContent = 'You changed the search. Press Find projects to update the results.'; n.classList.add('stale'); return;
+  }
   n.replaceChildren('A slot counts if it starts on or after ', el('b', { text: fmt(f) }), ' and ends on or before ', el('b', { text: fmt(to) }), ` (${dur(span(f, to))} in total).`);
 }
-$('#from').addEventListener('input', note); $('#to').addEventListener('input', note); note();
+for (const id of ['#from', '#to', '#openOnly']) $(id).addEventListener('input', note);
+note();
 
 // ---------- connection ----------
 const dlg = $('#dlg');
@@ -360,6 +566,9 @@ let serverInfo = { hasServerToken: false, demo: false };
 async function refreshSession() {
   try { serverInfo = await (await fetch('/api/token')).json(); } catch { /* keep defaults */ }
   const s = { connected: !!tok() || serverInfo.hasServerToken, demo: serverInfo.demo };
+  connected = s.connected;
+  $('#s1').classList.toggle('done', s.connected); $('#s1b').hidden = s.connected; $('#s1t').textContent = s.connected ? 'Done. You are ready to search.' : 'Takes about a minute, and you only do it once.';
+  if ($('#guide').open) showStep(Number($('#guide').dataset.i));
   const c = $('#conn'); c.className = 'chip ' + (s.connected ? 'on' : 'off');
   c.lastChild.textContent = s.connected ? (s.demo ? 'Demo data' : 'Connected') : 'Connect to AIESEC';
   return s;
@@ -381,7 +590,7 @@ function sfBookmarklet(ORIGIN) {
       box.appendChild(a);
     }
   }
-  if (window.__sfHook) { banner('Slot Finder is listening. Now click any filter or sort option on this page.'); return; }
+  if (window.__sfHook) { banner('Almost done! Now click any filter on this page.'); return; }
   window.__sfHook = 1;
   function got(url, t) {
     if (found || !t || !/aiesec/i.test(String(url))) return;
@@ -389,7 +598,7 @@ function sfBookmarklet(ORIGIN) {
     if (!TOK.test(t)) return;
     found = true;
     var href = ORIGIN + '/#token=' + encodeURIComponent(t);
-    banner('Token captured.', href);
+    banner('All set!', href);
     try { window.open(href, '_blank'); } catch (e) {}
   }
   function fromHeaders(h) {
@@ -415,24 +624,24 @@ function sfBookmarklet(ORIGIN) {
     try { if (String(k).toLowerCase() === 'authorization') got(this.__sfUrl, v); } catch (e) {}
     return os.apply(this, arguments);
   };
-  banner('Slot Finder is listening. Now click any filter or sort option on this page.');
+  banner('Almost done! Now click any filter on this page.');
 }
 function bookmarklet() { return 'javascript:' + encodeURIComponent('(' + sfBookmarklet.toString() + ')(' + JSON.stringify(location.origin) + ')'); }
 $('#bm').setAttribute('href', bookmarklet());
-$('#bm').addEventListener('click', e => { e.preventDefault(); showMsg('Drag the orange button to your bookmarks bar; don\'t click it here.', false); });
+$('#bm').addEventListener('click', e => { e.preventDefault(); showMsg('Drag this button up to your bookmarks bar instead of clicking it.', false); });
 $('#conn').addEventListener('click', openDlg);
-function openDlg() { showMsg('', true); dlg.showModal(); $('#tok').focus(); }
+function openDlg() { showMsg('', true); $('#manual').open = false; dlg.showModal(); }
 $('#close').addEventListener('click', () => dlg.close());
 function showMsg(m, ok) { const e = $('#msg'); e.textContent = m; e.className = 'msg ' + (m ? (ok ? 'good' : 'bad') : ''); }
 async function sendToken(token) {
-  showMsg('Checking token…', true);
+  showMsg('Connecting…', true);
   const r = await fetch('/api/token', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token }) });
   const j = await r.json();
   if (!r.ok) { showMsg(j.error || 'Could not connect.', false); return null; }
   setTok(token);
   await refreshSession();
-  if (j.total < 100) showMsg(`Connected, but this token can only see ${j.total} Global Volunteer opportunities. aiesec.org's public search lists well over a thousand, so this looks like a limited token. Use the one from aiesec.org/search instead.`, false);
-  else showMsg(`Connected. This token can see ${j.total.toLocaleString()} Global Volunteer opportunities.`, true);
+  if (j.total < 100) showMsg(`This only shows ${j.total} projects, so something went wrong. Please repeat the steps on aiesec.org/search.`, false);
+  else showMsg("You're connected!", true);
   return j;
 }
 $('#save').addEventListener('click', async () => {
@@ -445,23 +654,47 @@ $('#disc').addEventListener('click', async () => { clearTok(); await refreshSess
 (async () => {
   const m = location.hash.match(/^#token=([^&]+)/);
   if (m) { history.replaceState(null, '', location.pathname + location.search); dlg.showModal(); const j = await sendToken(decodeURIComponent(m[1])); if (j && j.total >= 100) setTimeout(() => dlg.close(), 1500); }
-  const s = await refreshSession();
-  if (!s.connected && !m) setStatus('Connect to AIESEC first (top right), then search.');
+  else if (!guideSeen()) openGuide();
+  await refreshSession();
 })();
+
+// ---------- first-time guide ----------
+const GK = 'slotfinder_guide_seen';
+function guideSeen() { try { return !!localStorage.getItem('slotfinder_guide_seen'); } catch { return false; } }
+function openGuide() { showStep(0); $('#guide').showModal(); $('#gnext').focus(); }
+function showStep(i) {
+  const steps = [...document.querySelectorAll('.gstep')], last = i === steps.length - 1;
+  $('#guide').dataset.i = i;
+  steps.forEach((s, k) => { s.hidden = k !== i; });
+  $('#gdots').replaceChildren(...steps.map((_, k) => el('i', k === i ? { class: 'on' } : {})));
+  $('#gpos').textContent = `Step ${i + 1} of ${steps.length}`;
+  $('#gback').textContent = i ? 'Back' : 'Skip';
+  $('#gnext').textContent = !last ? 'Next' : connected ? 'Start searching' : 'Connect to AIESEC';
+}
+$('#gnext').addEventListener('click', () => {
+  const i = Number($('#guide').dataset.i);
+  if (i < document.querySelectorAll('.gstep').length - 1) return showStep(i + 1);
+  $('#guide').close(); if (connected) $('#from').focus(); else openDlg();
+});
+$('#gback').addEventListener('click', () => { const i = Number($('#guide').dataset.i); i ? showStep(i - 1) : $('#guide').close(); });
+$('#gx').addEventListener('click', () => $('#guide').close());
+$('#guide').addEventListener('close', () => { try { localStorage.setItem(GK, '1'); } catch { /* private mode: shown again next time */ } });
+$('#help').addEventListener('click', openGuide);
+$('#s1b').addEventListener('click', openDlg);
 
 // ---------- search ----------
 $('#f').addEventListener('submit', async e => {
   e.preventDefault();
-  filter = { from: $('#from').value, to: $('#to').value };
-  if (filter.from > filter.to) return note();
-  activeProg = programme; if (activeProg !== 7) refine.sdgs.clear();
+  if ($('#from').value > $('#to').value) return note();
+  if (connected === false) return openDlg();
+  filter = { from: $('#from').value, to: $('#to').value, open: $('#openOnly').checked }; note();
   const p = new URLSearchParams({ from: filter.from, to: filter.to, programme, openOnly: $('#openOnly').checked ? '1' : '0' });
   writeUrl();
-  ctl?.abort(); ctl = new AbortController();
-  projects = []; visible = PAGE; finished = false; lastList = []; $('#xstat').textContent = ''; imgFails.n = 0; imgFails.first = null; cards.clear(); $('#list').replaceChildren(); $('#out').hidden = true;
+  ctl?.abort(); const my = ctl = new AbortController(); running = true;
+  projects = []; visible = PAGE; finished = false; lastList = []; $('#xstat').textContent = ''; imgFails.n = 0; imgFails.first = null; cards.clear(); $('#list').replaceChildren(); $('#out').hidden = $('#refine').hidden = $('#start').hidden = true; updateCats(new Map());
   $('#go').disabled = true; $('#stop').hidden = false; setStatus('Loading the project list…');
   try {
-    const res = await fetch('/api/search?' + p, { signal: ctl.signal, headers: tok() ? { 'x-aiesec-token': tok() } : {} });
+    const res = await fetch('/api/search?' + p, { signal: my.signal, headers: tok() ? { 'x-aiesec-token': tok() } : {} });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Request failed');
     const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '', fin = false;
     for (;;) {
@@ -469,16 +702,15 @@ $('#f').addEventListener('submit', async e => {
       buf += dec.decode(value, { stream: true });
       let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (l && handle(JSON.parse(l))) fin = true; }
     }
-    if (!fin && !ctl.signal.aborted) setError('The connection closed before the search finished. Try again.');
-  } catch (err) { if (err.name !== 'AbortError') setError(err.message); }
-  finally { $('#go').disabled = false; $('#stop').hidden = true; clearTimeout(timer); timer = 0; render(); }
+    if (!fin && !my.signal.aborted) setError('The connection closed before the search finished. Try again.');
+  } catch (err) { if (err.name !== 'AbortError' && ctl === my) setError(err.message); }
+  finally { if (ctl === my) { running = false; $('#go').disabled = false; $('#stop').hidden = true; clearTimeout(timer); timer = 0; render(); } }
 });
 $('#stop').addEventListener('click', () => { ctl?.abort(); setStatus(`Stopped. ${projects.length} project${projects.length === 1 ? '' : 's'} found so far.`); });
 $('#sort').addEventListener('change', () => { visible = PAGE; render(); });
 $('#showMiss').addEventListener('change', render);
 
 let timer = 0; const soon = () => { if (!timer) timer = setTimeout(() => { timer = 0; render(); }, 400); };
-let finished = false;
 function handle(m) {
   if (m.type === 'list') setStatus(`Loading the project list… ${m.fetched.toLocaleString()} of ${m.total.toLocaleString()}`);
   else if (m.type === 'scan') setProgress(m.done, m.total);
@@ -490,7 +722,7 @@ function handle(m) {
 function setStatus(s) { $('#status').replaceChildren(s); }
 function setError(msg) {
   const box = el('div', { class: 'err', role: 'alert' }, el('span', { text: msg }));
-  if (/token|connect/i.test(msg)) { const b = el('button', { type: 'button', text: 'Connect to AIESEC' }); b.onclick = openDlg; box.append(b); }
+  if (/connection to AIESEC has expired|Not connected/.test(msg)) { const b = el('button', { type: 'button', text: 'Connect to AIESEC' }); b.onclick = openDlg; box.append(b); }
   $('#status').replaceChildren(box);
 }
 function setProgress(d, tot) {
@@ -512,17 +744,17 @@ function techDetails(m) {
   line(`Projects: ${st.projects ?? '?'} · slots: ${st.slots ?? '?'} · slots came with the list: ${st.slotsFromList ? 'yes' : 'no (one request per project)'}`);
   line(`Photos: ${st.noCover ?? '?'} of ${st.projects ?? '?'} projects have no photo.` + (st.coverSample ? ' Example photo URL: ' + st.coverSample : '') + (st.coverRaw ? ' (AIESEC sent it as: ' + st.coverRaw + ')' : ''));
   line(st.lcAvailable ? 'Host LC names: available.' : 'Host LC names: AIESEC did not accept the name fields we tried.' + (st.lcDiag ? ` Fields on ${st.lcDiag.type}: ${st.lcDiag.fields.join(', ')}` : ''));
+  if (st.fieldAvailable != null) line(st.fieldAvailable ? 'Internship fields: available.' : 'Internship fields: AIESEC did not accept the field we asked for, so the field filter is empty.');
   d.append(el('p', { id: 'imgfail', text: imgFailText() }));
   return d;
 }
 function diag(m) {
   const st = m.stats, r = st.reasons || {}, d = el('div', { class: 'diag' });
   const p = txt => d.append(el('p', { text: txt }));
-  if (st.token) p('Token used: ' + st.token + '. It should match the start and end of the authorization header you see in DevTools.');
   if (!st.projects) {
-    if (st.probe && st.probe.noFilters === 0) p('AIESEC answered, but reports 0 opportunities even with no filters. That means the token is not one the search API accepts. Click Connect to AIESEC and paste the "authorization" value from a graphql request on aiesec.org/search.');
-    else if (st.probe && st.probe.programmeOnly === 0) p('AIESEC has opportunities, but none for this programme tab. Try the other tab.');
-    else p('No projects matched this tab and country. Check the spelling of the country, or try the other tab.');
+    if (st.probe && st.probe.noFilters === 0) p('AIESEC did not show us any projects. Please click "Connect to AIESEC" and connect again.');
+    else if (st.probe && st.probe.programmeOnly === 0) p('AIESEC has opportunities, but none for this programme. Try the other one.');
+    else p('No projects are listed for this programme. Try the other one.');
   } else {
     const parts = [];
     for (const [k, label] of [['Starts before your start date', 'start before your start date'], ['Ends after your deadline', 'end after your finish date'], ['No dates', 'have no dates'], ['Applications closed', 'are closed to applications']])
@@ -540,12 +772,18 @@ function diag(m) {
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const unitDays = () => refine.unit === 'months' ? 30.4 : 7;
 const tol = () => refine.unit === 'months' ? 4 : 1;
+let words = norm(refine.q).split(/\s+/).filter(Boolean);
 
 // returns the project with duration applied to its slots, or null if the project is filtered out.
-// skip = 'country' | 'sdg' lets us compute facet counts that ignore that one filter.
+// skip = 'country' | 'lc' | 'cat' lets us compute facet counts that ignore that one filter.
 function applyRefine(p, skip) {
   if (skip !== 'country' && refine.countries.size && !refine.countries.has(p.country)) return null;
-  if (skip !== 'sdg' && refine.sdgs.size && !(p.sdg && refine.sdgs.has(p.sdg.goal))) return null;
+  if (skip !== 'lc' && refine.lcs.size && !refine.lcs.has(p.hostLc)) return null;
+  if (skip !== 'cat' && catSet().size && !catSet().has(catOf(p))) return null;
+  if (words.length) {
+    p.hay ??= norm([p.title, p.org, p.hostLc].filter(Boolean).join(' '));
+    if (!words.every(w => p.hay.includes(w))) return null;
+  }
   const lo = refine.min != null ? refine.min * unitDays() - tol() : -Infinity;
   const hi = refine.max != null ? refine.max * unitDays() + tol() : Infinity;
   if (lo === -Infinity && hi === Infinity) return p;
@@ -560,18 +798,27 @@ function applyRefine(p, skip) {
   return matchCount ? { ...p, slots, matchCount } : null;
 }
 const tally = (list, key) => { const m = new Map(); for (const p of list) { const k = key(p); if (k != null && k !== '') m.set(k, (m.get(k) || 0) + 1); } return m; };
-let countryCounts = new Map();
 
 function writeUrl() {
   const p = new URLSearchParams({ from: $('#from').value, to: $('#to').value, programme, openOnly: $('#openOnly').checked ? '1' : '0' });
+  if (refine.q) p.set('q', refine.q);
   refine.countries.forEach(c => p.append('country', c));
+  refine.lcs.forEach(c => p.append('lc', c));
   refine.sdgs.forEach(g => p.append('sdg', g));
+  refine.fields.forEach(g => p.append('field', g));
   if (refine.min != null) p.set('min', refine.min);
   if (refine.max != null) p.set('max', refine.max);
   if (refine.unit !== 'weeks') p.set('unit', refine.unit);
   history.replaceState(null, '', '?' + p);
 }
 function refineChanged() { visible = PAGE; writeUrl(); render(); }
+const anyFilter = () => !!(refine.q || refine.countries.size || refine.lcs.size || catSet().size || refine.min != null || refine.max != null);
+
+// keyword: every word must appear in the title, organisation or "AIESEC in ..." name
+let kwTimer = 0;
+function setKeyword() { clearTimeout(kwTimer); const q = $('#kw').value.trim(); if (q === refine.q) return; refine.q = q; words = norm(q).split(/\s+/).filter(Boolean); refineChanged(); }
+$('#kw').addEventListener('input', () => { clearTimeout(kwTimer); kwTimer = setTimeout(setKeyword, 180); });
+$('#kwf').addEventListener('submit', e => { e.preventDefault(); setKeyword(); if (!filter) $('#f').requestSubmit(); });
 
 // duration
 const numOrNull = v => (v === '' || isNaN(Number(v))) ? null : Math.max(0, Number(v));
@@ -579,70 +826,99 @@ $('#dmin').value = refine.min ?? ''; $('#dmax').value = refine.max ?? ''; $('#du
 $('#dmin').addEventListener('input', e => { refine.min = numOrNull(e.target.value); refineChanged(); });
 $('#dmax').addEventListener('input', e => { refine.max = numOrNull(e.target.value); refineChanged(); });
 $('#dunit').addEventListener('change', e => { refine.unit = e.target.value; refineChanged(); });
-$('#clear').addEventListener('click', () => {
-  refine.countries.clear(); refine.sdgs.clear(); refine.min = refine.max = null; refine.unit = 'weeks';
-  $('#dmin').value = $('#dmax').value = ''; $('#dunit').value = 'weeks'; renderChips(); refineChanged();
-});
-
-// SDG chips (built once so keyboard focus survives re-rendering)
-const sdgChipEls = new Map();
-for (let g = 1; g <= 17; g++) {
-  const b = el('button', { type: 'button', class: 'sdgchip', 'aria-pressed': 'false' }, el('b', { text: String(g) }), el('span', { text: SDG_NAMES[g] }), el('small'));
-  b.firstChild.style.background = SDG[g];
-  b.addEventListener('click', () => { refine.sdgs.has(g) ? refine.sdgs.delete(g) : refine.sdgs.add(g); refineChanged(); });
-  sdgChipEls.set(g, b); $('#sdgchips').append(b);
+function clearFilters() {
+  refine.countries.clear(); refine.lcs.clear(); refine.sdgs.clear(); refine.fields.clear(); refine.min = refine.max = null; refine.unit = 'weeks';
+  refine.q = $('#kw').value = ''; words = []; clearTimeout(kwTimer);
+  $('#dmin').value = $('#dmax').value = ''; $('#dunit').value = 'weeks'; countryBox.chips(); lcBox.chips(); refineChanged();
 }
-function updateSdgChips(counts) {
-  let shown = 0;
-  for (const [g, b] of sdgChipEls) {
-    const n = counts.get(g) || 0, on = refine.sdgs.has(g);
-    b.hidden = !n && !on; if (!b.hidden) shown++;
+$('#ftoggle').addEventListener('click', () => $('#ftoggle').setAttribute('aria-expanded', String($('#refine').classList.toggle('open'))));  // small screens only
+$('#clear').addEventListener('click', () => { clearFilters(); $('#kw').focus(); });
+
+// category row: SDGs for Global Volunteer, fields for Global Talent (built once per programme so keyboard focus survives re-rendering)
+const catEls = new Map();
+function addCat(id, name, mark) {
+  const b = el('button', { type: 'button', class: 'cat', 'aria-pressed': 'false' }, mark, el('span', { text: name }), el('small'));
+  b.addEventListener('click', () => { const s = catSet(); s.has(id) ? s.delete(id) : s.add(id); refineChanged(); });
+  catEls.set(id, b); $('#cats').append(b);
+}
+function buildCats() {
+  catEls.clear(); $('#cats').replaceChildren(); $('#cats').scrollLeft = 0;
+  $('#cats').setAttribute('aria-label', programme === 7 ? 'Sustainable Development Goal' : 'Field');
+  if (programme === 7) for (let g = 1; g <= 17; g++) { const n = el('b', { text: String(g) }); n.style.background = SDG[g]; addCat(g, SDG_NAMES[g], n); }
+  else for (const [id, [name, ic, color]] of FIELDS) addCat(id, name, icon(ic, color));
+  updateCats(new Map());
+}
+function updateCats(counts) {
+  for (const [id, b] of catEls) {
+    const n = counts.get(id) || 0, on = catSet().has(id);
+    b.hidden = finished && projects.length > 0 && !n && !on;
+    b.classList.toggle('zero', projects.length > 0 && !n && !on);
     b.setAttribute('aria-pressed', String(on));
-    b.lastChild.textContent = n;
+    b.lastChild.textContent = projects.length ? n.toLocaleString() : '';
   }
-  $('#sdgrow').hidden = activeProg !== 7 || !shown;
+  updateArrows();
 }
+function updateArrows() {
+  const c = $('#cats'), over = c.scrollWidth > c.clientWidth + 2 || c.scrollLeft > 0;
+  $('#catL').hidden = $('#catR').hidden = !over;
+  $('#catL').disabled = c.scrollLeft <= 1; $('#catR').disabled = c.scrollLeft + c.clientWidth >= c.scrollWidth - 2;
+}
+$('#cats').addEventListener('scroll', updateArrows, { passive: true }); window.addEventListener('resize', updateArrows);
+const slide = d => $('#cats').scrollBy({ left: d * $('#cats').clientWidth * .7, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+$('#catL').addEventListener('click', () => slide(-1)); $('#catR').addEventListener('click', () => slide(1));
 
-// country combobox (multi-select, type to search)
-const cin = $('#cin'), clist = $('#clist');
-let copts = [], cact = -1;
-function renderChips() {
-  $('#cchips').replaceChildren(...[...refine.countries].map(c => {
-    const b = el('button', { type: 'button', class: 'cc', 'aria-label': `Remove ${c}` }, c, el('span', { 'aria-hidden': 'true', text: '×' }));
-    b.addEventListener('click', e => { e.stopPropagation(); refine.countries.delete(c); renderChips(); refineChanged(); });
-    return b;
-  }));
+// searchable multi-select, used for Country and AIESEC in...
+function comboBox(host, { label, placeholder, set, none }) {
+  const id = host.id, chipsEl = el('span', { class: 'cchips' });
+  const input = el('input', { id: id + '-in', type: 'text', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': id + '-list', placeholder, autocomplete: 'off' });
+  const listEl = el('ul', { class: 'clist', id: id + '-list', role: 'listbox', 'aria-label': label }); listEl.hidden = true;
+  const box = el('div', { class: 'cbox' }, chipsEl, input);
+  host.append(el('label', { for: id + '-in', text: label }), el('div', { class: 'combo' }, box, listEl));
+  let opts = [], act = -1, counts = new Map();
+  const short = s => norm(s).replace(/^aiesec in /, '');
+  function chips() {
+    chipsEl.replaceChildren(...[...set].map(c => {
+      const b = el('button', { type: 'button', class: 'cc', 'aria-label': `Remove ${c}` }, c, el('span', { 'aria-hidden': 'true', text: '×' }));
+      b.addEventListener('click', e => { e.stopPropagation(); set.delete(c); chips(); refineChanged(); input.focus(); });
+      return b;
+    }));
+    input.placeholder = set.size ? 'Add another' : placeholder;
+  }
+  function build() {
+    const q = norm(input.value.trim()), qs = q.replace(/^aiesec in /, ''), starts = n => short(n).startsWith(qs) ? 0 : 1;
+    opts = [...counts].filter(([n]) => !set.has(n) && (!q || norm(n).includes(q))).sort((a, b) => starts(a[0]) - starts(b[0]) || short(a[0]).localeCompare(short(b[0])));
+    listEl.replaceChildren(...(opts.length
+      ? opts.map(([n, c], i) => el('li', { role: 'option', id: `${id}-o${i}`, 'data-i': String(i), 'aria-selected': 'false' }, el('span', { text: n }), el('small', { text: c.toLocaleString() })))
+      : [el('li', { class: 'none', text: q ? none : 'Nothing more to add' })]));
+    const opening = listEl.hidden; listEl.hidden = false; input.setAttribute('aria-expanded', 'true');
+    if (opening) listEl.scrollIntoView({ block: 'nearest' }); // the sidebar scrolls on short screens
+  }
+  function active(i) {
+    act = opts.length ? Math.max(-1, Math.min(i, opts.length - 1)) : -1;
+    listEl.querySelectorAll('[role=option]').forEach((li, k) => li.setAttribute('aria-selected', String(k === act)));
+    if (act >= 0) { input.setAttribute('aria-activedescendant', `${id}-o${act}`); listEl.children[act].scrollIntoView({ block: 'nearest' }); }
+    else input.removeAttribute('aria-activedescendant');
+  }
+  function close() { listEl.hidden = true; input.setAttribute('aria-expanded', 'false'); act = -1; input.removeAttribute('aria-activedescendant'); }
+  function pick(name) { set.add(name); input.value = ''; chips(); close(); refineChanged(); input.focus(); close(); }
+  input.addEventListener('focus', () => { build(); active(-1); });
+  input.addEventListener('click', () => { if (listEl.hidden) { build(); active(-1); } });
+  input.addEventListener('input', () => { build(); active(0); });
+  input.addEventListener('blur', () => setTimeout(close, 100));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (listEl.hidden) build(); active(act + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); active(Math.max(0, act - 1)); }
+    else if (e.key === 'Enter') { if (act >= 0 && opts[act]) { e.preventDefault(); pick(opts[act][0]); } }
+    else if (e.key === 'Escape') close();
+    else if (e.key === 'Backspace' && !input.value && set.size) { set.delete([...set].pop()); chips(); refineChanged(); }
+  });
+  listEl.addEventListener('mousedown', e => { e.preventDefault(); const li = e.target.closest('li[data-i]'); if (li) pick(opts[+li.dataset.i][0]); });
+  box.addEventListener('click', e => { if (e.target === box) input.focus(); });
+  chips();
+  return { chips, counts: m => { counts = m; } };
 }
-function buildOpts() {
-  const q = norm(cin.value.trim());
-  copts = [...countryCounts].filter(([n]) => !refine.countries.has(n) && (!q || norm(n).includes(q)))
-    .sort((a, b) => (norm(a[0]).startsWith(q) ? 0 : 1) - (norm(b[0]).startsWith(q) ? 0 : 1) || a[0].localeCompare(b[0]));
-  clist.replaceChildren(...(copts.length
-    ? copts.map(([n, c], i) => { const li = el('li', { role: 'option', id: 'co' + i, 'data-i': String(i), 'aria-selected': 'false' }, el('span', { text: n }), el('small', { text: `${c} project${c === 1 ? '' : 's'}` })); return li; })
-    : [el('li', { class: 'none', text: q ? 'No country with a fitting slot matches that' : 'No more countries' })]));
-  clist.hidden = false; cin.setAttribute('aria-expanded', 'true');
-}
-function setActive(i) {
-  cact = copts.length ? Math.max(0, Math.min(i, copts.length - 1)) : -1;
-  clist.querySelectorAll('[role=option]').forEach((li, k) => li.setAttribute('aria-selected', String(k === cact)));
-  if (cact >= 0) { cin.setAttribute('aria-activedescendant', 'co' + cact); document.getElementById('co' + cact)?.scrollIntoView({ block: 'nearest' }); }
-  else cin.removeAttribute('aria-activedescendant');
-}
-function closeList() { clist.hidden = true; cin.setAttribute('aria-expanded', 'false'); cact = -1; cin.removeAttribute('aria-activedescendant'); }
-function pick(name) { refine.countries.add(name); cin.value = ''; renderChips(); closeList(); refineChanged(); cin.focus(); }
-cin.addEventListener('focus', () => { buildOpts(); setActive(-1); });
-cin.addEventListener('input', () => { buildOpts(); setActive(0); });
-cin.addEventListener('blur', () => setTimeout(closeList, 100));
-cin.addEventListener('keydown', e => {
-  if (e.key === 'ArrowDown') { e.preventDefault(); if (clist.hidden) buildOpts(); setActive(cact + 1); }
-  else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(cact - 1); }
-  else if (e.key === 'Enter') { if (cact >= 0 && copts[cact]) { e.preventDefault(); pick(copts[cact][0]); } }
-  else if (e.key === 'Escape') closeList();
-  else if (e.key === 'Backspace' && !cin.value && refine.countries.size) { refine.countries.delete([...refine.countries].pop()); renderChips(); refineChanged(); }
-});
-clist.addEventListener('mousedown', e => { e.preventDefault(); const li = e.target.closest('li[data-i]'); if (li) pick(copts[+li.dataset.i][0]); });
-$('#cbox').addEventListener('click', () => cin.focus());
-renderChips();
+const countryBox = comboBox($('#c-country'), { label: 'Country', placeholder: 'Any country', set: refine.countries, none: 'No country with a fitting slot matches that' });
+const lcBox = comboBox($('#c-lc'), { label: 'Hosted by', placeholder: 'Any AIESEC in…', set: refine.lcs, none: 'No AIESEC in… with a fitting slot matches that' });
 
 // ---------- rendering ----------
 const PAGE = 40; let visible = PAGE; let lastList = [], exporting = false;
@@ -660,10 +936,15 @@ const cardKey = p => p.id + '|' + p.slots.map(x => x.match ? 1 : 0).join('') + (
 function render() {
   const s = $('#sort').value;
   const facet = skip => projects.map(p => applyRefine(p, skip)).filter(Boolean);
-  countryCounts = tally(facet('country'), p => p.country);
+  countryBox.counts(tally(facet('country'), p => p.country));
+  lcBox.counts(tally(facet('lc'), p => p.hostLc));
   const list = facet(null);
-  updateSdgChips(tally(facet('sdg'), p => p.sdg?.goal));
+  updateCats(tally(facet('cat'), catOf));
+  $('#start').hidden = !!filter;
   $('#refine').hidden = !projects.length;
+  $('#clear').hidden = !anyFilter();
+  const active = refine.countries.size + refine.lcs.size + (refine.min != null || refine.max != null ? 1 : 0);
+  $('#ftoggle').textContent = active ? `Filters (${active} on)` : 'Filters';
   $('#rhint').textContent = refine.min != null && refine.max != null && refine.min > refine.max ? 'The minimum length is larger than the maximum.' : '';
 
   const first = p => p.slots.find(x => x.match).start;
@@ -672,12 +953,12 @@ function render() {
   lastList = list;
   const nSlots = list.reduce((a, p) => a + p.matchCount, 0), xb = $('#export');
   xb.disabled = !finished || !nSlots || exporting;
-  xb.textContent = nSlots ? `Export to Excel (${nSlots.toLocaleString()} slot${nSlots === 1 ? '' : 's'})` : 'Export to Excel';
+  xb.replaceChildren(icon('down'), nSlots ? `Export to Excel (${nSlots.toLocaleString()} slot${nSlots === 1 ? '' : 's'})` : 'Export to Excel');
   xb.title = finished ? '' : 'Available when the search has finished';
   const n = list.length, filtered = n !== projects.length;
-  $('#count').replaceChildren(`${n.toLocaleString()} project${n === 1 ? '' : 's'} match`,
-    filtered ? el('small', { text: `  of ${projects.length.toLocaleString()} with a slot inside your dates` }) : '',
-    finished ? '' : el('small', { text: '  (still searching)' }));
+  $('#count').replaceChildren(`${n.toLocaleString()} ${noun(n)}`,
+    filtered ? el('small', { text: `  of ${projects.length.toLocaleString()} that fit your dates` }) : '',
+    finished ? '' : el('small', { text: running ? '  (still searching)' : '  (search not finished)' }));
 
   const shown = list.slice(0, visible), used = new Set(shown.map(cardKey));
   const nodes = shown.map(safeCard);
@@ -689,8 +970,8 @@ function render() {
   }
   if (nodes.length) $('#list').replaceChildren(...nodes);
   else {
-    const empty = el('li', { class: 'empty' }, !projects.length ? (finished ? 'No project has a slot inside these dates. Try a longer window.' : 'Nothing found yet…') : 'No project matches these filters. ');
-    if (projects.length) { const b = el('button', { type: 'button', class: 'link', text: 'Clear filters' }); b.onclick = () => $('#clear').click(); empty.append(b); }
+    const empty = el('li', { class: 'empty' }, el('p', { text: !projects.length ? (finished ? 'No project has a slot inside these dates. Try a longer window.' : 'Nothing found yet…') : 'No project matches all of these filters.' }));
+    if (projects.length) { const b = el('button', { type: 'button', class: 'link', text: 'Clear all filters' }); b.onclick = clearFilters; empty.append(b); }
     $('#list').replaceChildren(empty);
   }
 }
@@ -729,21 +1010,23 @@ function card(p) {
 
   const lens = [...new Set(p.slots.filter(s => s.match && s.start && s.end).map(s => span(s.start, s.end)))].sort((a, b) => a - b);
   const lenTxt = !lens.length ? null : lens.length === 1 ? dur(lens[0]) : `${dur(lens[0])} to ${dur(lens[lens.length - 1])}`;
-  const meta = el('div', { class: 'meta' }, el('span', { class: 'gp', text: p.programme }));
-  for (const x of [p.hostLc ? 'LC: ' + p.hostLc : null, p.location, lenTxt]) if (x) meta.append(el('span', { class: 'dot', text: '•' }), x);
+  const meta = el('div', { class: 'meta' });
+  if (p.hostLc) meta.append(el('span', { class: 'lc', text: p.hostLc }));
+  if (lenTxt) meta.append(el('span', {}, icon('clock'), lenTxt));
+  if (p.location) meta.append(el('span', {}, icon('pin'), p.location));
+  const g = p.sdg?.goal, f = p.field;
+  if (g && SDG_NAMES[g]) { const b = el('b', { text: String(g) }); b.style.background = SDG[g]; meta.append(el('span', {}, b, `${SDG_NAMES[g]}${p.sdg.target ? ' - Target ' + p.sdg.target : ''}`)); }
+  if (f) { const [, ic, color] = FIELDS.get(f.id) || [0, 'grid', '#52565E']; meta.append(el('span', {}, icon(ic, color), f.name)); }
 
-  const foot = el('div', { class: 'foot' });
-  const sdg = el('div', { class: 'sdg' });
-  const g = p.sdg?.goal;
-  if (g && SDG_NAMES[g]) { const b = el('b', { text: String(g) }); b.style.background = SDG[g]; sdg.append(b, `${SDG_NAMES[g]}${p.sdg.target ? ' - Target ' + p.sdg.target : ''}`); }
-  foot.append(sdg, el('span', { class: 'app', text: p.applicants == null ? '' : `${p.applicants} applicant${p.applicants === 1 ? '' : 's'}` }));
-
-  return el('li', {}, el('a', { class: 'card', href: p.url, target: '_blank', rel: 'noopener' }, photo,
+  return el('li', { class: 'card' }, photo,
     el('div', {},
-      el('h3', { class: 't' }, p.title, ' ', el('em', { text: 'with' }), ' ', el('b', { text: p.org || '' })),
-      meta, el('p', { class: 'desc', text: p.description }), slotBox(p), foot)));
+      el('h3', { class: 't' }, el('a', { href: p.url, target: '_blank', rel: 'noopener', title: p.description || '', text: p.title })),
+      p.org ? el('div', { class: 'org', text: p.org }) : null, meta),
+    p.applicants == null ? null : el('span', { class: 'app' }, icon('people'), `${p.applicants} applicant${p.applicants === 1 ? '' : 's'}`),
+    slotBox(p));
 }
 
+const SLOTS_SHOWN = 3; // longer lists are folded behind a button
 function slotBox(p) {
   const showMiss = $('#showMiss').checked;
   const head = el('div', { class: 'sh' }, el('b', { text: `${p.matchCount} of ${p.totalSlots}` }), ` slot${p.totalSlots === 1 ? '' : 's'} fit${p.totalSlots === 1 ? 's' : ''} your dates`);
@@ -761,6 +1044,13 @@ function slotBox(p) {
     ul.append(li);
   }
   box.append(ul);
+  const extra = showMiss ? [] : [...ul.children].slice(SLOTS_SHOWN);
+  if (extra.length) {
+    const b = el('button', { type: 'button', class: 'link moreslots' });
+    const fold = hide => { extra.forEach(li => { li.hidden = hide; }); b.setAttribute('aria-expanded', String(!hide)); b.textContent = hide ? `Show all ${ul.children.length} slots` : 'Show fewer slots'; };
+    b.addEventListener('click', () => fold(!extra[0].hidden));
+    fold(true); box.append(b);
+  }
   return box;
 }
 
@@ -787,19 +1077,13 @@ function strip(p) {
 }
 
 // ---------- export to Excel ----------
-try { const m = localStorage.getItem('slotfinder_feemc'); if (m) $('#feemc').value = m; } catch { /* ignore */ }
-$('#feemc').addEventListener('change', () => { try { localStorage.setItem('slotfinder_feemc', $('#feemc').value); } catch { /* ignore */ } });
-
-function feeText(v) { // AIESEC's fee field can be text, a number or an object; make it readable
-  if (v == null || v === '') return '';
-  if (typeof v === 'number' || typeof v === 'string') return String(v);
-  if (Array.isArray(v)) return v.map(feeText).filter(Boolean).join('; ');
-  if (typeof v === 'object') {
-    const parts = [];
-    for (const [k, x] of Object.entries(v)) { if (k === '__typename' || k === 'id' || x == null || typeof x === 'object') continue; parts.push(`${k.replace(/_/g, ' ')}: ${x}`); }
-    return parts.join('; ') || JSON.stringify(v).slice(0, 200);
-  }
-  return String(v);
+// Admin fee AIESEC Indonesia charges the participant, in rupiah. The project fee (charged by the host) is not included.
+// Returns null when a project is none of the types on the price list, so the cell stays empty instead of showing a guess.
+function adminFee(p) {
+  if (programme === 7) return 3_000_000;                                            // Global Volunteer
+  if (p.workType === 'physical' || p.workType === 'partly_remote') return 4_000_000; // Global Talent
+  if (p.workType === 'remote') return { short: 2_500_000, medium: 3_000_000 }[p.durationType] ?? null;
+  return null;
 }
 const toDate = s => { if (!s) return null; const [y, m, d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
 function loadScript(src) {
@@ -814,40 +1098,25 @@ function xstat(msg, bad) { const e = $('#xstat'); e.textContent = msg; e.classNa
 $('#export').addEventListener('click', async () => {
   const list = lastList.filter(p => p.matchCount); if (!list.length) return;
   exporting = true; $('#export').disabled = true;
-  let fees = {}, feeNote = '', rawFee = null;
-  try {
-    const mc = Number($('#feemc').value);
-    if (!mc) feeNote = 'no MC id entered';
-    else {
-      xstat('Fetching project fees…');
-      const r = await fetch('/api/fees', { method: 'POST', headers: { 'content-type': 'application/json', ...(tok() ? { 'x-aiesec-token': tok() } : {}) }, body: JSON.stringify({ ids: list.map(p => p.id), mcId: mc }) });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error || 'request failed');
-      fees = j.fees || {};
-      if (j.errors?.length) feeNote = j.errors[0];
-      rawFee = Object.values(fees).find(v => v != null && v !== '') ?? null;
-      if (!feeNote && rawFee == null) feeNote = 'AIESEC returned no fee data';
-    }
-  } catch (e) { feeNote = e.message; }
-
   try {
     xstat('Building the Excel file…');
     await loadScript('/vendor/exceljs.min.js');
     const wb = new ExcelJS.Workbook(); wb.creator = 'AIESEC Slot Finder'; wb.created = new Date();
     const ws = wb.addWorksheet('Slots', { views: [{ state: 'frozen', ySplit: 1 }] });
-    const cols = [['No.', 6], ['Country', 16], ['Host LC', 26], ['Project name', 48], ['SDG', 38], ['Project fee', 30], ['Application deadline', 20], ['Start RE', 14], ['End RE', 14], ['Link', 10]];
+    const cols = [['No.', 6], ['Country', 16], ['Host LC', 26], ['Project name', 48], [programme === 7 ? 'SDG' : 'Field', programme === 7 ? 38 : 26], ['Admin fee', 18], ['Application deadline', 20], ['Start RE', 14], ['End RE', 14], ['Link', 10]];
     ws.columns = cols.map(([header, width]) => ({ header, width }));
     const head = ws.getRow(1); head.height = 24;
     head.eachCell(c => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0A4F8F' } }; c.alignment = { vertical: 'middle', wrapText: true }; });
     const GREY = 'FF8A8A8A', LINE = { style: 'medium', color: { argb: 'FF5B7FA8' } };
-    let rows = 0;
+    let rows = 0, noFee = 0;
     list.forEach((p, i) => {
       const g = p.sdg?.goal;
-      const sdgTxt = g ? `${g} - ${SDG_NAMES[g] || ''}${p.sdg.target ? ' (Target ' + p.sdg.target + ')' : ''}` : '';
-      const fee = feeText(fees[p.id]);
+      const sdgTxt = g ? `${g} - ${SDG_NAMES[g] || ''}${p.sdg.target ? ' (Target ' + p.sdg.target + ')' : ''}`  : p.field?.name || '';
+      const fee = adminFee(p); if (fee == null) noFee++;
       p.slots.filter(s => s.match).forEach((s, j) => {
         const r = ws.addRow([i + 1, p.country || '', p.hostLc || '', p.title + (p.org ? ' with ' + p.org : ''), sdgTxt, fee, toDate(s.close), toDate(s.start), toDate(s.end), '']);
         rows++;
+        r.getCell(6).numFmt = '"Rp" #,##0';
         r.getCell(10).value = { text: 'Open', hyperlink: p.url };
         r.getCell(10).font = { color: { argb: 'FF0A6FDC' }, underline: true };
         [7, 8, 9].forEach(c => { r.getCell(c).numFmt = 'd mmm yyyy'; r.getCell(c).alignment = { horizontal: 'left', vertical: 'top' }; });
@@ -866,11 +1135,15 @@ $('#export').addEventListener('click', async () => {
     const f = filter || {}, rf = [];
     if (refine.countries.size) rf.push('Country: ' + [...refine.countries].join(', '));
     if (refine.sdgs.size) rf.push('SDG: ' + [...refine.sdgs].join(', '));
+    if (refine.q) rf.push('Keyword: ' + refine.q);
+    if (refine.lcs.size) rf.push('Hosted by: ' + [...refine.lcs].join(', '));
+    if (refine.fields.size) rf.push('Field: ' + [...refine.fields].map(x => FIELDS.get(x)?.[0] || x).join(', '));
     if (refine.min != null || refine.max != null) rf.push(`Slot length: ${refine.min ?? 'any'} to ${refine.max ?? 'any'} ${refine.unit}`);
-    [['Exported', new Date().toLocaleString('en-GB')], ['Programme', activeProg === 7 ? 'Global Volunteer' : 'Global Talent'],
+    [['Exported', new Date().toLocaleString('en-GB')], ['Programme', programme === 7 ? 'Global Volunteer' : 'Global Talent'],
       ['Start no earlier than', fmt(f.from)], ['Finish no later than', fmt(f.to)], ['Local filters', rf.join(' | ') || 'none'],
       ['Projects / slots', `${list.length} projects, ${rows} slots (only slots that fit are exported)`],
-      ['Fee for applicants from MC id', $('#feemc').value || '-'], ['Fee data', feeNote ? 'not available: ' + feeNote : 'fetched'],
+      ['Admin fee', programme === 7 ? 'Rp 3,000,000' : 'Physical or partly remote: Rp 4,000,000 | Remote short-term: Rp 2,500,000 | Remote mid-length: Rp 3,000,000'],
+      ['Project fee', 'Not included. If there is one, it is on the project page.'],
       ['Notes', 'Rows with the same No. belong to the same project. RE = realization period.']].forEach(r => info.addRow(r));
     info.getColumn(1).font = { bold: true };
 
@@ -879,10 +1152,14 @@ $('#export').addEventListener('click', async () => {
     const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     const a = el('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-    xstat(`Exported ${rows.toLocaleString()} slots from ${list.length.toLocaleString()} projects to ${name}.` + (feeNote ? ` The fee column is empty: ${feeNote}.` : ''), !!feeNote);
+    xstat(`Exported ${rows.toLocaleString()} slots from ${list.length.toLocaleString()} projects to ${name}.` + (noFee ? ` ${noFee} project${noFee === 1 ? ' has' : 's have'} no admin fee because the type is not on the price list.` : ''), !!noFee);
   } catch (e) { xstat('Export failed: ' + e.message, true); }
   finally { exporting = false; render(); }
 });
+
+// ready: draw the category row for the programme in the address
+setProgramme(Number(qs.get('programme')) === 8 ? 8 : 7);
+$('#clear').hidden = !anyFilter();
 </script>
 </body>
 </html>

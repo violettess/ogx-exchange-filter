@@ -1,7 +1,12 @@
 # AIESEC Slot Finder
 
 Finds AIESEC projects with at least one slot that starts on/after your start date AND ends on/before your finish date,
-laid out like aiesec.org's search. Local filters: slot length, SDG (Volunteer), country. Click a card to open it on aiesec.org.
+styled like aiesec.org's search. Click a card to open it on aiesec.org.
+
+- Global Volunteer: filter by SDG. Global Talent: filter by field (Marketing, Engineering, ...; AIESEC calls these "sub products").
+- Both: country, hosting LC ("AIESEC in ..."), slot length, and a keyword search over title, organisation and LC name.
+- These filters run in the browser on the loaded results. Dates, programme and "Only slots still open" need a new search.
+- First-time visitors see a short guide. "How to use" in the header opens it again.
 
 ## Run locally (Node 18+, nothing to install)
     node server.js --demo     # fake data, to try the interface
@@ -9,7 +14,7 @@ laid out like aiesec.org's search. Local filters: slot length, SDG (Volunteer), 
 
 ## Connecting (no login needed)
 Click "Connect to AIESEC". Two ways:
-- Bookmark (easiest): drag the orange button to your bookmarks bar once. On aiesec.org/search click it, then click any filter or
+- Bookmark (easiest): drag the blue button to your bookmarks bar once. On aiesec.org/search click it, then click any filter or
   sort option on the page. A blue box appears; click "Open Slot Finder". (The public token is not stored on the page, so the
   bookmark waits for the page's next request to AIESEC and copies the authorization header from it.)
 - Paste: F12 > Network > any `graphql` request > copy the `authorization` request header, paste it into the box.
@@ -18,16 +23,17 @@ Vercel's environment variables) so visitors never need to connect.
 
 ## Export to Excel
 After a search, click "Export to Excel (N slots)". It exports the projects currently shown (after your local filters), one row per
-slot that fits, with columns: No., Country, Host LC, Project name, SDG, Project fee, Application deadline, Start RE, End RE, Link.
+slot that fits, with columns: No., Country, Host LC, Project name, SDG (Field for Global Talent), Admin fee, Application deadline, Start RE, End RE, Link.
 Rows with the same No. belong to the same project (project info is repeated, in grey, on later slots; there is a line and
 alternating shading between projects; filters and sorting still work because nothing is merged). A second sheet records the filters used.
-- Project fee depends on where the applicant is from, so the fee is fetched at export time for the applicant's MC id
-  (box next to the button, default 1539 = Indonesia).
+- Admin fee is what AIESEC Indonesia charges, set in `adminFee()` in `public/index.html`: Global Volunteer Rp 3,000,000;
+  Global Talent physical or partly remote Rp 4,000,000, remote short-term (6-12 weeks) Rp 2,500,000, remote mid-length (3-6 months) Rp 3,000,000.
+  It is left empty when AIESEC's data does not match any of these. The project fee (charged by the host) is not included; it is shown on aiesec.org.
 - Host LC shows on each card and in the file. If AIESEC refuses the LC name fields, "Search details" says so.
 The Excel library is bundled in `public/vendor/` (ExcelJS, MIT), so nothing is loaded from a CDN.
 
 ## Deploy to Vercel
-Project layout: `public/` (the page) + `api/` (two serverless functions) + `lib/core.js`. `server.js` is only for local use.
+Project layout: `public/` (the page) + `api/` (serverless functions) + `lib/core.js`. `server.js` is only for local use.
 
 Option A - GitHub (easiest to update later)
 1. Create a GitHub repo and push this folder (`.env` is git-ignored).
