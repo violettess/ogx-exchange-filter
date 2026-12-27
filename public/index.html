@@ -1051,13 +1051,15 @@ const isLocal = host => ['localhost', '127.0.0.1'].includes(host);
 const hubOn = () => programme === 7 && (!isLocal(new URL(IR_HUB).hostname) || isLocal(location.hostname));
 const hubPicks = new Map(); // "project|slot" -> { p, s }; kept while filters change, cleared by a new search
 let hubShown = [];          // projects on the page right now
+const hubFees = new Map();  // project id -> the host's project fee in rupiah; missing = not known
+let hubLoading = false;
 const hubKey = (p, s) => p.id + '|' + (s.id ?? s.start + s.end);
 const hubSlots = () => hubShown.flatMap(p => p.slots.filter(s => s.match).map(s => ({ p, s })));
 
 function hubCheck(p, s) {
   const k = hubKey(p, s), box = el('input', { type: 'checkbox', 'data-hub': k, 'aria-label': `Select ${p.title}, ${range(s.start, s.end)}` });
   box.checked = hubPicks.has(k);
-  box.addEventListener('change', () => { box.checked ? hubPicks.set(k, { p, s }) : hubPicks.delete(k); $('#hubMsg').textContent = ''; updateHub(); });
+  box.addEventListener('change', () => { box.checked ? hubPicks.set(k, { p, s }) : hubPicks.delete(k); hubChanged(); });
   return el('label', { class: 'when' }, box, range(s.start, s.end));
 }
 function updateHub() {
@@ -1069,24 +1071,49 @@ function updateHub() {
   $('#hubAll').disabled = !all.length;
   $('#hubAllT').textContent = `Select all shown (${all.length.toLocaleString()} slot${all.length === 1 ? '' : 's'})`;
   $('#hubNone').hidden = !n;
-  $('#hubGo').disabled = !n; $('#hubGo').textContent = `Add to IR Hub (${n.toLocaleString()})`;
+  $('#hubGo').disabled = !n || hubLoading; $('#hubGo').textContent = n && hubLoading ? 'Getting project fees…' : `Add to IR Hub (${n.toLocaleString()})`;
   document.querySelectorAll('[data-hub]').forEach(b => { b.checked = hubPicks.has(b.dataset.hub); });
+}
+const hubBatch = () => [...hubPicks].slice(0, HUB_MAX);
+function hubChanged() { $('#hubMsg').textContent = ''; updateHub(); loadHubFees(); }
+// Fees are fetched while slots are being ticked, so the click itself can open the hub right away (no pop-up blocking).
+async function loadHubFees() {
+  if (hubLoading) return;
+  const tried = new Set(); let problem = '';
+  for (;;) {
+    const ids = [...new Set(hubBatch().map(([, x]) => x.p.id))].filter(id => !hubFees.has(id) && !tried.has(id));
+    if (!ids.length) break;
+    ids.forEach(id => tried.add(id)); hubLoading = true; updateHub();
+    try {
+      const r = await fetch('/api/fees', { method: 'POST', signal: AbortSignal.timeout(20_000),
+        headers: { 'content-type': 'application/json', ...(tok() ? { 'x-aiesec-token': tok() } : {}) }, body: JSON.stringify({ ids }) });
+      const j = await r.json();
+      for (const [id, fee] of Object.entries(j.fees || {})) hubFees.set(id, fee);
+      if (/connect again/.test(j.error || '')) problem = ' ' + j.error;
+    } catch { /* counted as not known below */ }
+  }
+  if (!tried.size) return;
+  hubLoading = false; updateHub();
+  const missing = new Set(hubBatch().map(([, x]) => x.p.id).filter(id => !hubFees.has(id))).size;
+  if (missing) $('#hubMsg').textContent += ($('#hubMsg').textContent ? ' ' : '') + `We could not get the project fee for ${missing} project${missing === 1 ? '' : 's'}. You can still add ${missing === 1 ? 'it' : 'them'} and fill in the fee in the IR Hub.${problem}`;
 }
 $('#hubAll').addEventListener('change', e => {
   for (const x of hubSlots()) { const k = hubKey(x.p, x.s); e.target.checked ? hubPicks.set(k, x) : hubPicks.delete(k); }
-  $('#hubMsg').textContent = ''; updateHub();
+  hubChanged();
 });
-$('#hubNone').addEventListener('click', () => { hubPicks.clear(); $('#hubMsg').textContent = ''; updateHub(); });
+$('#hubNone').addEventListener('click', () => { hubPicks.clear(); hubChanged(); });
 $('#hubGo').addEventListener('click', () => {
-  const batch = [...hubPicks].slice(0, HUB_MAX); if (!batch.length) return;
+  const batch = hubBatch(); if (!batch.length || hubLoading) return;
   // public project details only: never the AIESEC token or anything about applicants
   const rows = batch.map(([, { p, s }]) => ({
     name: p.title, country: p.country ?? undefined, host: p.hostLc ?? undefined, link: p.url,
     deadline: s.close ?? undefined, start_date: s.start, end_date: s.end, sdg: p.sdg?.goal ?? undefined, admin_fee: adminFee(p),
+    // the hub's fee is the total the participant pays; left out when the project fee is not known, never sent as 0
+    fee: hubFees.has(p.id) ? adminFee(p) + hubFees.get(p.id) : undefined,
   }));
   window.open(`${IR_HUB}/admin/programs/import#projects=` + encodeURIComponent(JSON.stringify({ v: 1, rows })), '_blank', 'noopener');
   if (hubPicks.size > HUB_MAX) { // the hub skips duplicates, so only a split selection needs to be unticked
-    batch.forEach(([k]) => hubPicks.delete(k)); updateHub();
+    batch.forEach(([k]) => hubPicks.delete(k)); updateHub(); loadHubFees();
     $('#hubMsg').textContent = `The IR Hub takes ${HUB_MAX} slots at a time. The first ${HUB_MAX} were sent. Save them there, then press the button again for the other ${hubPicks.size.toLocaleString()}.`;
   }
 });

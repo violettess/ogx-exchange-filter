@@ -82,6 +82,14 @@ export function startMock(port) {
           });
           res.end(JSON.stringify({ data: { opportunities: { data: pageData,
             paging: { total_items: pool.length, total_pages: Math.ceil(pool.length / per_page), current_page: page } } } }));
+        } else if (query.includes('SlotFinderFees')) {
+          // demo fees: every 5th project is free, every 7th has no fee data
+          const data = {};
+          for (const [, id] of query.matchAll(/o(\d+): opportunity\(/g)) {
+            const n = Number(id), fee = n % 5 ? 1_696_194.8 : 0;
+            data['o' + id] = n % 7 === 0 ? null : { id, fee_and_health_insurance: { programme_fee: 3_000_000, project_fee: fee, total: 3_000_000 + fee, currency: 'IDR' } };
+          }
+          setTimeout(() => res.end(JSON.stringify(process.env.MOCK_NO_FEES ? { errors: [{ message: 'fees unavailable' }] } : { data })), 300);
         } else if (query.includes('SlotFinderPing')) {
           res.end(JSON.stringify({ data: { opportunities: { paging: { total_items: bad ? 0 : projects.length } } } }));
         } else if (!query.includes('SlotFinderDetail')) {
